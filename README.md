@@ -4,7 +4,7 @@
 Multi-tenant school ERP for schools, academies and learning centres. Launch defaults: Pakistan, PKR, English.
 
 ## Delivery status
-- Prompt 1 / Phase 1: foundation scaffold and design system.
+- Prompt 1 / Phase 1: foundation scaffold, theme system, English i18n, school-aware formatters, reusable UI/chart primitives, and interactive component showcase.
 - Prompt 1 / Phase 2: portal shells and dashboard UI — not started.
 - No backend, authentication, tenant authorization, payment integration or production data exists in this phase. No UI claims a live integration.
 
@@ -39,4 +39,4 @@ CSS variables in `src/styles/globals.css` own light/dark semantic tokens. Theme 
 - Supabase folder remains intentionally empty; no fake connection status or credentials were added.
 
 ## Verification
-GitHub file operations do not run npm scripts. Build, type-check, lint and tests have not been executed in this environment; run the commands above after cloning.
+A GitHub Actions workflow runs type-check, lint, tests and production build on pushes and pull requests. Do not treat a commit as verified until its workflow run reports success.
