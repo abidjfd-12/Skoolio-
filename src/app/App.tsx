@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Moon, Sun, GraduationCap, Users, Bell, CheckCircle2 } from "lucide-react";
 import { Routes, Route } from "react-router-dom";
 import { useTheme } from "./ThemeProvider";
