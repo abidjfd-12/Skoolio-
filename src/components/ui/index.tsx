@@ -13,7 +13,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function StatCard({ label, value, icon, trend, href }: { label: string; value: string | number; icon: ReactNode; trend?: { value: string; positive?: boolean }; href?: string }) {
   const [display, setDisplay] = useState(typeof value === "number" ? 0 : value);
   useEffect(() => {
-    if (typeof value !== "number" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setDisplay(value); return; }
+    if (typeof value !== "number" || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true) { setDisplay(value); return; }
     let frame = 0; const start = performance.now(); const duration = 800;
     const tick = (now: number) => { const progress = Math.min(1, (now - start) / duration); const eased = 1 - Math.pow(1 - progress, 3); setDisplay(Math.round(value * eased)); if (progress < 1) frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
