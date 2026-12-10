@@ -36,6 +36,7 @@ export function Tabs({ items, value, onChange }: { items: string[]; value: strin
 export function Stepper({ steps, current }: { steps: string[]; current: number }) { return <ol className="stepper">{steps.map((step, index) => <li key={step} aria-current={index === current ? "step" : undefined} className={index <= current ? "step-done" : ""}><span>{index < current ? <Check size={14} /> : index + 1}</span>{step}</li>)}</ol>; }
 type Column<T> = { key: keyof T; label: string; render?: (row: T) => ReactNode };
 export function DataTable<T extends { id: string }>({ rows, columns, onRowClick, selectable = true, pageSize = 5 }: { rows: T[]; columns: Column<T>[]; onRowClick?: (row: T) => void; selectable?: boolean; pageSize?: number }) {
+  const { t } = useTranslation();
   const [sort, setSort] = useState<keyof T | null>(null); const [descending, setDescending] = useState(false); const [selected, setSelected] = useState<string[]>([]); const [page, setPage] = useState(1);
   const data = useMemo(() => [...rows].sort((a, b) => { if (!sort) return 0; const result = String(a[sort] ?? "").localeCompare(String(b[sort] ?? ""), undefined, { numeric: true }); return descending ? -result : result; }), [rows, sort, descending]);
   const pages = Math.max(1, Math.ceil(data.length / pageSize)); const safePage = Math.min(page, pages); const visible = data.slice((safePage - 1) * pageSize, safePage * pageSize);
