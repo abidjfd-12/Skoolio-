@@ -4,10 +4,10 @@ import {
   Activity, BookOpen, CalendarDays, ChartNoAxesCombined, CheckSquare, ChevronDown, CircleHelp,
   CreditCard, GraduationCap, LayoutDashboard, Menu, MessageSquare, MoreHorizontal, Plus,
   Search, Settings, ShieldCheck, Users, Wallet, Bell, FileText, Library, BriefcaseBusiness,
-  Building2, ClipboardCheck, X, Sun
+  Building2, ClipboardCheck, X
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
-import { Avatar, AvatarStack, BottomSheet, Button, Card, DataTable, EmptyState, IconButton, StatusChip, ThemeToggle, Toast } from "@/components/ui";
+import { Avatar, AvatarStack, BottomSheet, Card, DataTable, EmptyState, StatusChip, ThemeToggle, Toast } from "@/components/ui";
 import { AreaChart, BarChart, DonutChart } from "@/components/charts";
 import { dashboardStats, attendanceWeek, feeBreakdown, enrolmentTrend, recentActivity, students, roleOptions, roleDashboards, type PortalRole } from "@/mocks/portal";
 
