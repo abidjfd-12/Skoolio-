@@ -5,8 +5,8 @@ Multi-tenant school ERP for schools, academies and learning centres. Launch defa
 
 ## Delivery status
 - Prompt 1 / Phase 1: foundation scaffold, theme system, English i18n, school-aware formatters, reusable UI/chart primitives, and interactive component showcase.
-- Prompt 1 / Phase 2: portal shells and dashboard UI — not started.
-- No backend, authentication, tenant authorization, payment integration or production data exists in this phase. No UI claims a live integration.
+- Prompt 1 / Phase 2: completed — five portal shells, role-based navigation, responsive desktop/mobile navigation, and demo dashboards for School Administration, Teacher, Student, Parent and Platform Super Admin.
+- Both Prompt 1 phases are frontend-only. No backend, authentication, tenant authorization, payment integration or production data exists yet. Demo role switching is explicitly illustrative and does not enforce real permissions.
 
 ## Stack
 React 18, Vite, strict TypeScript, Tailwind CSS, React Router, TanStack Query, Zustand, React Hook Form, Zod, Recharts, lucide-react, Framer Motion, i18next, Vitest and Testing Library.
@@ -35,8 +35,8 @@ CSS variables in `src/styles/globals.css` own light/dark semantic tokens. Theme 
 
 ## Additions
 - Introduced a typed school-settings contract so each tenant can later configure currency, locale, date format, timezone and language.
-- Added a simple foundation landing view so the initial scaffold has a clear entry point before Phase 2.
+- Added five role-specific portal home screens, an admin dashboard with KPI cards and charts, and role-specific navigation groups.\n- Added a floating desktop sidebar, compact/tablet navigation, mobile bottom tabs and More sheet, mobile tab scroll restoration, Android/browser back handling, long-press quick actions, global search shortcut and demo-only role switcher.\n- Kept all portal sample records and dashboard metrics isolated in `src/mocks/portal.ts`.\n- Preserved the development-only `/dev/components` design-system showcase.
 - Supabase folder remains intentionally empty; no fake connection status or credentials were added.
 
 ## Verification
-A GitHub Actions workflow runs type-check, lint, tests and production build on pushes and pull requests. Do not treat a commit as verified until its workflow run reports success.
+A GitHub Actions workflow runs type-check, lint, unit tests and production build on pushes and pull requests. Prompt 1 / Phase 2 quality checks passed on commit `7f204554b36ec6b93cc5ad5808bd20fe8d379ee5`.\n\n`npm install` currently reports 10 dependency advisories (5 moderate, 3 high, 2 critical). They have not been force-upgraded because that could introduce breaking dependency changes; review and resolve them before production release.
