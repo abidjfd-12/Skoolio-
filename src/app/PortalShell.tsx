@@ -4,12 +4,13 @@ import {
   Activity, BookOpen, CalendarDays, ChartNoAxesCombined, CheckSquare, ChevronDown, CircleHelp,
   CreditCard, GraduationCap, LayoutDashboard, Menu, MessageSquare, MoreHorizontal, Plus,
   Search, Settings, ShieldCheck, Users, Wallet, Bell, FileText, Library, BriefcaseBusiness,
-  Building2, ClipboardCheck, X
+  Building2, ClipboardCheck, X, LogOut
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { Avatar, AvatarStack, BottomSheet, Card, DataTable, EmptyState, StatusChip, ThemeToggle, Toast } from "@/components/ui";
 import { AreaChart, BarChart, DonutChart } from "@/components/charts";
-import { dashboardStats, attendanceWeek, feeBreakdown, enrolmentTrend, recentActivity, students, roleOptions, roleDashboards, type PortalRole } from "@/mocks/portal";
+import type { PortalRole } from "@/mocks/portal";
+import { usePortalMocks } from "@/hooks/usePortalMocks";
 
 type NavItem={label:string;path:string;icon:typeof LayoutDashboard;group:string};
 const navByRole:Record<PortalRole,NavItem[]>={
@@ -34,7 +35,8 @@ const navByRole:Record<PortalRole,NavItem[]>={
 const meta:Record<PortalRole,{title:string;name:string}>={admin:{title:"School Administration",name:"Abid Ali"},teacher:{title:"Teacher Portal",name:"Ayesha Khan"},student:{title:"Student Portal",name:"Hamza Ali"},parent:{title:"Parent Portal",name:"Sara Ahmed"},superadmin:{title:"Platform Super Admin",name:"Platform Admin"}};
 function getRole(path:string):PortalRole{if(path.startsWith("/teacher"))return"teacher";if(path.startsWith("/student"))return"student";if(path.startsWith("/parent"))return"parent";if(path.startsWith("/platform"))return"superadmin";return"admin";}
 function Metric({label,value,change,detail,icon:Icon}:{label:string;value:string;change:string;detail:string;icon:typeof Users}){return <Card className="portal-metric"><div className="portal-metric-top"><span>{label}</span><span className="portal-metric-icon"><Icon size={18}/></span></div><strong>{value}</strong><div className="portal-metric-foot"><span className="metric-change">{change}</span><span>{detail}</span></div></Card>;}
-function Dashboard({role}:{role:PortalRole}){
+function Dashboard({role,mocks}:{role:PortalRole;mocks:ReturnType<typeof usePortalMocks>}){
+ const {dashboardStats,attendanceWeek,feeBreakdown,enrolmentTrend,recentActivity,students,roleDashboards}=mocks;
  if(role==="admin")return <div className="dashboard-content">
   <div className="welcome-row"><div><p className="eyebrow">TUESDAY, 10 DECEMBER 2026</p><h1>Good morning, Abid</h1><p className="muted">Here is what's happening at your school today.</p></div></div>
   <div className="metric-grid portal-kpis">{dashboardStats.map((s,i)=><Metric key={s.label} {...s} icon={[Users,Wallet,ClipboardCheck,BookOpen][i]}/>)}</div>
@@ -52,7 +54,7 @@ function Dashboard({role}:{role:PortalRole}){
 }
 function ModulePage({item}:{item:NavItem}){return <div className="dashboard-content"><div className="welcome-row"><div><p className="eyebrow">SKOOLIO MODULE</p><h1>{item.label}</h1><p className="muted">This module is included in the Skoolio workspace navigation.</p></div></div><Card><EmptyState title="This module is coming in a later prompt" description="The portal shell and navigation are ready. Module workflows, connected data and permissions will be implemented in upcoming prompts."/></Card></div>;}
 export default function PortalShell(){
- const location=useLocation(),navigate=useNavigate(),{resolvedTheme,toggleTheme}=useTheme(),role=getRole(location.pathname),items=navByRole[role],active=items.find(n=>n.path===location.pathname)||items[0],profile=meta[role];
+ const location=useLocation(),navigate=useNavigate(),{resolvedTheme,toggleTheme}=useTheme(),role=getRole(location.pathname),items=navByRole[role],active=items.find(n=>n.path===location.pathname)||items[0],profile=meta[role],mocks=usePortalMocks();
  const [collapsed,setCollapsed]=useState(false),[moreOpen,setMoreOpen]=useState(false),[roleOpen,setRoleOpen]=useState(false),[search,setSearch]=useState(""),[toast,setToast]=useState(""),[notifications,setNotifications]=useState(false),[quickAdd,setQuickAdd]=useState(false),[quickContext,setQuickContext]=useState("Quick add");
  const scrollPositions=useRef<Record<string,number>>({}),pressTimer=useRef<number|undefined>(undefined),longPressed=useRef(false);
  const grouped=useMemo(()=>items.reduce<Record<string,NavItem[]>>((acc,item)=>{(acc[item.group]??=[]).push(item);return acc;},{}),[items]);
@@ -72,8 +74,8 @@ export default function PortalShell(){
    {!collapsed&&<button className="school-switcher" onClick={()=>setToast("School and branch switching will be connected in a later prompt.")}><span className="school-emblem">G</span><span><strong>Greenfield School</strong><small>Quetta · Main campus</small></span><ChevronDown size={15}/></button>}
    <nav className="sidebar-nav" aria-label="Main navigation">{Object.entries(grouped).map(([group,groupItems])=><div className="nav-group" key={group}>{!collapsed&&<p>{group}</p>}{groupItems.map(item=><NavLink key={item.path} to={item.path} end={item.path===items[0].path} title={collapsed?item.label:undefined} className={({isActive})=>"sidebar-link "+(isActive?"active":"")}><item.icon size={18}/>{!collapsed&&<span>{item.label}</span>}</NavLink>)}</div>)}</nav>
    {!collapsed&&<div className="sidebar-online"><p>ACTIVE STAFF ONLINE</p><AvatarStack names={["Ayesha Khan","Hamza Ali","Sara Ahmed","Omar Shah"]}/><small>4 team members online</small></div>}
-   <button className="sidebar-profile" onClick={()=>setRoleOpen(!roleOpen)}><Avatar name={profile.name}/>{!collapsed&&<span><strong>{profile.name}</strong><small>{profile.title}</small></span>}<ChevronDown size={15}/></button>
-   {roleOpen&&<div className="role-menu"><p>DEMO ROLE SWITCHER</p>{roleOptions.map(r=><button key={r.value} onClick={()=>setRole(r.value)}>{r.label}{r.value===role&&<span>✓</span>}</button>)}</div>}
+   <button className="sidebar-profile" onClick={()=>setRoleOpen(!roleOpen)}><Avatar name={profile.name}/>{!collapsed&&<span><strong>{profile.name}</strong><small>{profile.title}</small></span>}<ChevronDown size={15}/></button><button className="sidebar-logout" onClick={()=>setToast("Sign out will be connected when authentication is implemented.")}><LogOut size={16}/>{!collapsed&&<span>Sign out</span>}</button>
+   {roleOpen&&<div className="role-menu"><p>DEMO ONLY — REAL ROLES ARRIVE IN PROMPT 2</p>{mocks.roleOptions.map(r=><button key={r.value} onClick={()=>setRole(r.value)}>{r.label}{r.value===role&&<span>✓</span>}</button>)}</div>}
   </aside>
   <div className="portal-main">
    <header className="portal-topbar"><div className="mobile-brand"><span className="brand-mark"><GraduationCap/></span><strong>SKOOLIO</strong></div><div className="topbar-context"><span>{profile.title}</span><small>Academic session 2026–2027</small></div>
@@ -82,11 +84,11 @@ export default function PortalShell(){
     {search&&<div className="search-results">{filtered.length?filtered.map(item=><button key={item.path} onClick={()=>go(item.path)}><item.icon size={16}/>{item.label}</button>):<span>No matching pages in this portal.</span>}</div>}
     {notifications&&<div className="notification-popover"><div className="section-heading"><strong>Notifications</strong><button onClick={()=>setNotifications(false)}><X size={16}/></button></div><p>You're all caught up.</p></div>}
    </header>
-   <main id="portal-main" className="portal-content">{location.pathname===items[0].path?<Dashboard role={role}/>:<ModulePage item={active}/>}</main>
+   <main id="portal-main" className="portal-content">{location.pathname===items[0].path?<Dashboard role={role} mocks={mocks}/>:<ModulePage item={active}/>}</main>
    <footer className="portal-footer"><span>© 2026 Skoolio</span><span>Demo workspace · Illustrative sample data</span></footer>
   </div>
   <nav className="mobile-tabbar" aria-label="Mobile navigation">{mobileNav.map(item=><NavLink key={item.path} to={item.path} end={item.path===items[0].path} onClick={e=>{if(longPressed.current){e.preventDefault();longPressed.current=false;return;}if(e.button===0&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(item.path);}}} onPointerDown={()=>beginPress(item)} onPointerUp={clearPress} onPointerLeave={clearPress} onPointerCancel={clearPress} onContextMenu={e=>{e.preventDefault();openQuick("Quick actions · "+item.label);}} className={({isActive})=>isActive?"mobile-tab active":"mobile-tab"}><item.icon size={19}/><span>{item.label.split(" ")[0]}</span></NavLink>)}<button className="mobile-tab" onClick={()=>setMoreOpen(true)}><MoreHorizontal size={19}/><span>More</span></button></nav>
-  <BottomSheet open={moreOpen} title="More navigation" onClose={()=>setMoreOpen(false)}><div className="mobile-more-list">{items.slice(4).map(item=><button key={item.path} onClick={()=>go(item.path)}><item.icon size={18}/>{item.label}</button>)}</div><div className="mobile-role-options"><p>DEMO ROLE SWITCHER</p>{roleOptions.map(option=><button key={option.value} onClick={()=>setRole(option.value)}>{option.label}{option.value===role?" ✓":""}</button>)}</div></BottomSheet>
+  <BottomSheet open={moreOpen} title="More navigation" onClose={()=>setMoreOpen(false)}><div className="mobile-more-list">{items.slice(4).map(item=><button key={item.path} onClick={()=>go(item.path)}><item.icon size={18}/>{item.label}</button>)}</div><div className="mobile-role-options"><p>DEMO ONLY — REAL ROLES ARRIVE IN PROMPT 2</p>{mocks.roleOptions.map(option=><button key={option.value} onClick={()=>setRole(option.value)}>{option.label}{option.value===role?" ✓":""}</button>)}</div></BottomSheet>
   <BottomSheet open={quickAdd} title={quickContext} onClose={()=>setQuickAdd(false)}><div className="quick-add-grid">{["Add student","Add staff member","Create class","Record fee"].map((label,i)=><button key={label} onClick={()=>{setQuickAdd(false);setToast(label+" is a demo action. Workflow arrives in a later prompt.");}}>{[<Users/>,<BriefcaseBusiness/>,<BookOpen/>,<Wallet/>][i]}<span>{label}</span></button>)}</div></BottomSheet>
   {toast&&<Toast message={toast} onClose={()=>setToast("")}/>}
  </div>;
