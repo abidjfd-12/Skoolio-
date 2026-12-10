@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Moon, Sun, GraduationCap, Users, Bell, CheckCircle2 } from "lucide-react";
+import { Routes, Route } from "react-router-dom";
 import { useTheme } from "./ThemeProvider";
 import { Avatar, AvatarStack, BottomSheet, Button, Card, Checkbox, DataTable, Drawer, EmptyState, ErrorState, IconButton, Input, Modal, RingGauge, SearchField, Select, Skeleton, StatCard, StatusChip, Stepper, Switch, Tabs, Textarea, TicketRow, Toast, Tooltip, ConfirmDialog } from "@/components/ui";
 import { BarChart, DonutChart, AreaChart } from "@/components/charts";
@@ -35,4 +36,10 @@ function ComponentShowcase() {
     <footer>Skoolio · Foundation showcase · Demo-only component data</footer>
   </main>;
 }
-export default function App() { return <><ComponentShowcase/><a className="skip-link" href="#main-content">Skip to content</a><span className="sr-only" id="main-content">Skoolio foundation showcase</span></>; }
+function FoundationHome() {
+  const { t } = useTranslation();
+  const { resolvedTheme, toggleTheme } = useTheme();
+  return <main className="foundation-home"><header className="showcase-header"><div className="brand-mark"><GraduationCap/></div><strong>SKOOLIO</strong><div className="header-actions"><IconButton label={t("theme.toggle")} onClick={toggleTheme}>{resolvedTheme === "dark" ? <Sun/> : <Moon/>}</IconButton></div></header><section className="foundation-welcome"><span className="eyebrow">SCHOOL MANAGEMENT ERP</span><h1>{t("foundation.welcome")}</h1><p>{t("foundation.description")}</p><p className="muted">{t("app.tagline")}</p><Button onClick={() => { window.location.href = "/dev/components"; }}>Open component library</Button></section></main>;
+}
+function NotFound() { return <main className="foundation-home"><h1>Not found</h1><p>This development page is not available in production.</p></main>; }
+export default function App() { return <Routes><Route path="/dev/components" element={import.meta.env.DEV ? <ComponentShowcase/> : <NotFound/>}/><Route path="*" element={<FoundationHome/>}/></Routes>; }
