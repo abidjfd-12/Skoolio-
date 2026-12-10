@@ -1,0 +1,1 @@
+export type CurrencyCode="PKR"|"USD"|"EUR";export type DatePattern="DD-MM-YYYY"|"MM-DD-YYYY"|"YYYY-MM-DD";export interface SchoolSettings{currency:CurrencyCode;locale:string;dateFormat:DatePattern;timezone:string;language:string}export const defaultSchoolSettings:SchoolSettings={currency:"PKR",locale:"en-PK",dateFormat:"DD-MM-YYYY",timezone:"Asia/Karachi",language:"en"};

@@ -1,0 +1,9 @@
+# Foundation architecture
+
+The current phase is UI foundation only: no authenticated identity, tenant context, database client, payment integration or permission enforcement.
+
+Future demo records belong only in `src/mocks` and are consumed through feature hooks, never imported directly by UI components. Later Supabase queries can replace those hooks.
+
+All display formatting uses `src/lib/format.ts`. School settings own currency, locale, date order, timezone and language. Theme preferences are local UI state, not authorization. Later prompts must implement server-side tenant and role checks; hiding a control is never security.
+
+CSS custom properties define semantic light/dark tokens. i18next starts with English. Logical CSS properties are used for layout direction readiness.
