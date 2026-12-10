@@ -6,7 +6,7 @@ Multi-tenant school ERP for schools, academies and learning centres. Launch defa
 ## Delivery status
 - Prompt 1 / Phase 1: foundation scaffold, theme system, English i18n, school-aware formatters, reusable UI/chart primitives, and interactive component showcase.
 - Prompt 1 / Phase 2: completed — five portal shells, role-based navigation, responsive desktop/mobile navigation, and demo dashboards for School Administration, Teacher, Student, Parent and Platform Super Admin.
-- Both Prompt 1 phases are frontend-only. No backend, authentication, tenant authorization, payment integration or production data exists yet. Demo role switching is explicitly illustrative and does not enforce real permissions.
+- Both Prompt 1 phases are frontend-only. No backend, authentication, tenant authorization, payment integration or production data exists yet. Demo role switching is explicitly illustrative and does not enforce real permissions. Sign-out and school/branch switching are presentation-only controls until authentication and tenant management are implemented.
 
 ## Stack
 React 18, Vite, strict TypeScript, Tailwind CSS, React Router, TanStack Query, Zustand, React Hook Form, Zod, Recharts, lucide-react, Framer Motion, i18next, Vitest and Testing Library.
@@ -39,4 +39,4 @@ CSS variables in `src/styles/globals.css` own light/dark semantic tokens. Theme 
 - Supabase folder remains intentionally empty; no fake connection status or credentials were added.
 
 ## Verification
-A GitHub Actions workflow runs type-check, lint, unit tests and production build on pushes and pull requests. Prompt 1 / Phase 2 quality checks passed on commit `7f204554b36ec6b93cc5ad5808bd20fe8d379ee5`.\n\n`npm install` currently reports 10 dependency advisories (5 moderate, 3 high, 2 critical). They have not been force-upgraded because that could introduce breaking dependency changes; review and resolve them before production release.
+A GitHub Actions workflow runs type-check, lint, unit tests and production build on pushes and pull requests. Prompt 1 / Phase 2 quality checks passed on commit `5b8354802cec8b105f3043d8195cf87dc61ee1cf`.\n\n`npm install` currently reports 10 dependency advisories (5 moderate, 3 high, 2 critical). They have not been force-upgraded because that could introduce breaking dependency changes; review and resolve them before production release. The production build also reports a large JavaScript chunk (~833 kB minified); code-splitting should be part of the later performance pass.
