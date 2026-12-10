@@ -59,6 +59,6 @@
   "portal": {
     "demoNote": "Demo portal · sample information only.",
     "comingSoon": "This module is coming in a later prompt",
-    "moduleDescription": "The portal shell and navigation are ready. Module workflows, connected data and permissions will be implemented in the upcoming prompts."
+    "moduleDescription": "The portal shell and navigation are ready. Module workflows, connected data and permissions will be implemented in upcoming prompts."
   }
 }
