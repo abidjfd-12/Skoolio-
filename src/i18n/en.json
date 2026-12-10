@@ -1,6 +1,59 @@
 {
-  "app": { "name": "Skoolio", "tagline": "Smarter Schools. Simpler Management." },
-  "common": { "loading": "Loading", "retry": "Try again", "cancel": "Cancel", "save": "Save", "close": "Close", "search": "Search" },
-  "theme": { "light": "Light theme", "dark": "Dark theme", "system": "Use system theme", "toggle": "Toggle colour theme" },
-  "foundation": { "welcome": "Welcome to Skoolio", "description": "Your school workspace starts here." }
+  "app": {
+    "name": "Skoolio",
+    "tagline": "Smarter Schools. Simpler Management."
+  },
+  "common": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "confirm": "Confirm",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "noRecords": "No records to display.",
+    "selectedCount": "{{count}} selected"
+  },
+  "theme": {
+    "light": "Light theme",
+    "dark": "Dark theme",
+    "system": "Use system theme",
+    "toggle": "Toggle colour theme",
+    "switchDark": "Switch to dark theme",
+    "switchLight": "Switch to light theme"
+  },
+  "foundation": {
+    "welcome": "Welcome to Skoolio",
+    "description": "Your school workspace starts here."
+  },
+  "confirm": {
+    "reasonRequired": "Provide a reason for this destructive action.",
+    "reasonLabel": "Reason"
+  },
+  "charts": {
+    "viewChart": "View chart",
+    "viewTable": "View as table"
+  },
+  "table": {
+    "selectVisible": "Select all visible rows",
+    "sortBy": "Sort by {{label}}",
+    "selectRow": "Select row {{id}}"
+  },
+  "status": {
+    "present": "Present",
+    "paid": "Paid",
+    "success": "Success",
+    "late": "Late",
+    "partial": "Partial",
+    "pending": "Pending",
+    "absent": "Absent",
+    "overdue": "Overdue",
+    "error": "Error",
+    "leave": "Leave",
+    "info": "Info"
+  }
 }
