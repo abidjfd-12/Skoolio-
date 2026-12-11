@@ -5,7 +5,8 @@ Multi-tenant school ERP for schools, academies and learning centres. Launch defa
 
 ## Delivery status
 - Prompt 1: completed — design system, theme tokens, reusable UI, formatters, i18n, five portal shells and initial demo dashboard patterns.
-- Prompt 2 / Phase 1: browser-only demo engine, local demo login, school memberships, demo permissions, settings, academic structure, audit and notification foundations.
+- Prompt 2 / Phase 1: completed — browser-only demo engine, local demo login, school memberships, demo permissions, settings, academic structure, audit and notification foundations.
+- Prompt 2 / Phase 2: completed — staff directory, teaching assignments, student applications/admissions/promotions, daily attendance, role-based portal screens and linked parent/student data views.
 - This stage uses IndexedDB in the current browser only. It does not connect to Supabase, email, SMS, payments or any external service. It is not production authentication or security.
 - Prompts 5–8 are planned to replace the repository layer with real backend code and server/RLS enforcement. Do not treat demo permissions as a security boundary.
 
