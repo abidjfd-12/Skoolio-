@@ -26,7 +26,7 @@ async function seedPhase2Data():Promise<void>{
  await Promise.all([db.staff.bulkPut(staffRows),db.assignments.bulkPut(assignmentRows),db.students.bulkPut(studentRows),db.enrollments.bulkPut(enrollmentRows),db.attendance.bulkPut(attendanceRows)]);
 }
 export async function seedDemoData(force = false): Promise<void> {
- if (!force && await db.schools.count()) return;
+ if (!force && await db.schools.count()) { await seedPhase2Data(); return; }
  if (force) await db.transaction("rw",db.tables,async()=>{await Promise.all(db.tables.map(table=>table.clear()));});
  const schools: School[] = [{id:"school-elite",name:"Elite Public School, Quetta",slug:"elite-public-quetta"},{id:"school-noor",name:"Al-Noor Academy, Dera Allah Yar",slug:"al-noor-dera-allah-yar"}];
  await db.schools.bulkPut(schools);
