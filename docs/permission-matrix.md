@@ -27,3 +27,5 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 - Fee collection is restricted by `fees.collect_payment`; refunds require `fees.issue_refund` and approval by a different user. Payment corrections require `fees.reverse_payment` and an approval/reason.
 - HR Manager can prepare payroll with `payroll.process`; only an approver with `payroll.approve_salary` can approve, and the preparer cannot approve their own run. Teachers receive `payroll.self_view` only for their own payslips.
 - Finance and payroll data remain school-scoped browser demo records. These checks are not production security.
+
+- Accountant may send idempotent overdue-fee reminders as in-app notifications with `fees.send_reminders`; no email or SMS provider is connected.
