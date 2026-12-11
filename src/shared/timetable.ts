@@ -18,7 +18,7 @@ export interface TimetableConflict {
   message: string;
 }
 const toMinutes = (time: string): number | null => {
-  const match = /^(\\d{2}):(\\d{2})$/.exec(time);
+  const match = /^(\d{2}):(\d{2})$/.exec(time);
   if (!match) return null;
   const hours = Number(match[1]), minutes = Number(match[2]);
   return hours <= 23 && minutes <= 59 ? hours * 60 + minutes : null;
