@@ -49,5 +49,11 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Added a school-scoped Dexie data layer and audit entries for settings and academic writes.
 - Added logo file type/size validation before storing the preview as a local data URL.
 
-## Known scope limits for this phase
-Staff, student admissions, attendance, and the remaining portal workflows are intentionally not implemented in Phase 1; they belong to Phase 2. Custom demo roles are restricted to the creator’s permission set; system role assignment, self-promotion prevention and last-owner protection are enforced in the demo service. Relationship-level teacher/parent/student scopes remain deferred until the relevant assignment and family data is introduced.
+## Prompt 2 Phase 2 delivery
+- Staff records support school-scoped creation, editing, unique employee numbers and employment status.
+- Teaching assignments validate active staff, class, matching section, subject and academic-session relationships.
+- Student applications receive school-scoped admission numbers; admission approval checks active sessions and section capacity; active students can be promoted.
+- Attendance supports present, absent, late and leave; it validates the enrolled roster and academic-session date range. Previously saved attendance corrections require the dedicated permission.
+- Teacher data is limited to assigned class sections. Parent and student portal data is limited to explicitly linked student records.
+- Both demo schools include sample staff, teaching assignments, student records, enrollments and attendance. Existing browser demo data is backfilled when Phase 2 is first opened.
+- All workflows remain browser-local demonstrations. Production identity, authorization, tenant isolation and audit integrity must be implemented server-side in later prompts.
