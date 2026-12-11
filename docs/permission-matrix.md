@@ -18,3 +18,5 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 ## Prompt 3 Phase 1 additions
 - Timetable view is available to teachers, students and parents; teachers can create/edit their assigned schedule entries, while school leadership and school administration can manage schedules.
 - Timetable writes are rechecked in the service layer. Teacher and class-section collisions block saves; room collisions are warnings only.
+
+- Fee view is granted to linked students and parents for their own/linked-child invoices only. Fee creation/editing remains with finance roles; discounts and high-value waiver approvals remain separately gated.
