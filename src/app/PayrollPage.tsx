@@ -13,7 +13,7 @@ const monthNow=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year
 const dateNow=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const csvDownload=(name:string,rows:string[][])=>{const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
 export function PayrollPage({data,mutations,role,onNotice}:{data:PayrollData;mutations:Mutations;role:DemoRole;onNotice:(s:string)=>void}){
- const teacher=role==="teacher";const canManage=role==="hr_manager"||role==="school_owner";const canApprove=role==="school_owner";
+ const teacher=role==="teacher";const canApprove=role==="school_owner";
  const tabs=teacher?["My Payslips"]:["Salary Structures","Staff Attendance","Leave","Advances & Bonuses","Payroll Runs","Reports"];
  const [tab,setTab]=useState(tabs[0]);const [staffId,setStaffId]=useState(data.payroll.staff[0]?.id??"");const [basic,setBasic]=useState("50000");const [house,setHouse]=useState("5000");const [transport,setTransport]=useState("3000");const [tax,setTax]=useState("3000");const [provident,setProvident]=useState("2000");const [effectiveFrom,setEffectiveFrom]=useState(dateNow());const [workingDays,setWorkingDays]=useState("26");
  const [attendanceDate,setAttendanceDate]=useState(dateNow());const [attendanceStatus,setAttendanceStatus]=useState<"present"|"absent"|"leave">("present");const [attendanceNote,setAttendanceNote]=useState("");
