@@ -1,3 +1,4 @@
+import { listPhase2 } from "@/services/phase2-service";
 import { db, seedDemoData } from "@/demo/db";
 export async function initializeDemo(){await seedDemoData();return db.schools.toArray();}
 export async function getSchoolData(schoolId:string,userId?:string){
@@ -16,7 +17,7 @@ export async function getSchoolData(schoolId:string,userId?:string){
   db.auditLogs.where("schoolId").equals(schoolId).toArray(),
   db.notifications.where("schoolId").equals(schoolId).toArray()
  ]);
- return {school,settings,users:users.filter(u=>memberships.some(m=>m.userId===u.id)),schoolUsers:users.filter(u=>memberships.some(m=>m.userId===u.id)),roles,memberships,allMemberships,sessions,classes,sections,subjects,auditLogs,notifications};
+ const phase2=await listPhase2(schoolId);\n return {...phase2,school,settings,users:users.filter(u=>memberships.some(m=>m.userId===u.id)),schoolUsers:users.filter(u=>memberships.some(m=>m.userId===u.id)),roles,memberships,allMemberships,sessions,classes,sections,subjects,auditLogs,notifications};
 }
 export async function demoLogin(userId:string,schoolId?:string){
  await seedDemoData();const user=await db.users.get(userId);if(!user)throw new Error("Demo user not found.");
