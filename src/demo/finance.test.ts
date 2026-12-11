@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import {beforeEach,describe,expect,it} from "vitest";
 import {db,seedDemoData} from "@/demo/db";
 import {generateInvoices,saveFeeStructure} from "@/services/fees-service";
+import {approvePayrollRun,markPayrollPaid,preparePayrollRun} from "@/services/payroll-service";
 import {approveFeeRefund,collectFeePayment,getInvoiceBalance,listFinance,markReceiptReprint,requestFeeRefund,reverseFeePayment} from "@/services/finance-service";
 beforeEach(async()=>{await db.delete();await db.open();await seedDemoData();});
 async function invoiceFor(studentId="school-elite-student-1"){
