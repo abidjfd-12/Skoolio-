@@ -1,27 +1,32 @@
-name: Skoolio foundation checks
+name: CI
+
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
-  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  quality:
+  verify:
+    name: Type-check, lint, test and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Type-check
-        run: npm run type-check
+        run: npm run typecheck
       - name: Lint
         run: npm run lint
-      - name: Unit tests
+      - name: Tests
         run: npm test
-      - name: Production build
+      - name: Build
         run: npm run build
