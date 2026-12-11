@@ -30,3 +30,5 @@ export async function validatePlatformDemoUser(userId:string){const user=await d
 export async function switchDemoSchool(userId:string,schoolId:string){const membership=await db.memberships.where("[schoolId+userId]").equals([schoolId,userId]).first();return !!membership&&membership.status==="active";}
 export async function markDemoNotificationRead(schoolId:string,id:string){const item=await db.notifications.get(id);if(!item||item.schoolId!==schoolId)throw new Error("Notification is not in the active school.");await db.notifications.update(id,{readAt:new Date().toISOString(),updatedAt:new Date().toISOString()});}
 export async function resetDemoWorkspace(){await seedDemoData(true);}
+
+export async function markDemoNotificationUnread(schoolId:string,id:string){const item=await db.notifications.get(id);if(!item||item.schoolId!==schoolId)throw new Error("Notification is not in the active school.");await db.notifications.update(id,{readAt:undefined,updatedAt:new Date().toISOString()});}

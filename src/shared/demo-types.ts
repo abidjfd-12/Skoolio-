@@ -5,7 +5,7 @@ export type PermissionKey = `${PermissionModule}.${PermissionAction}` | "fees.co
 export interface RecordBase { id: string; schoolId: string; createdAt: string; updatedAt: string; createdBy: string }
 export interface School { id: string; name: string; slug: string }
 export interface DemoUser { id: string; name: string; email: string; role: DemoRole; isPlatformAdmin?: boolean }
-export interface DemoRoleRecord extends RecordBase { roleKey: string; name: string; description: string; permissions: PermissionKey[]; isSystem: boolean; active: boolean }
+export interface DemoRoleRecord extends RecordBase { roleKey: string; name: string; description: string; permissions: PermissionKey[]; authoritySnapshot?: PermissionKey[]; isSystem: boolean; active: boolean }
 export interface Membership extends RecordBase { userId: string; role: DemoRole; customRoleId?: string; status: "active" | "inactive" }
 export interface SchoolSettingsRecord extends RecordBase { schoolName: string; logoDataUrl?: string; address: string; phone: string; email: string; currency: "PKR"; locale: string; language: string; timezone: string; dateFormat: "DD-MM-YYYY"; timeFormat: "12h"; weekStart: "monday"; gradingBands: { label: string; min: number; max: number }[]; attendanceRules: { lateAfter: string; lowAttendancePercent: number }; notifications: { admissions: boolean; attendance: boolean; announcements: boolean } }
 export interface AcademicSession extends RecordBase { name: string; startDate: string; endDate: string; status: "active" | "planned" | "closed" }
