@@ -73,7 +73,7 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - This remains a browser-only demo. No payment gateway, email, SMS, payroll, or external provider is connected; those later workflows remain in their assigned prompts.
 - Verification: GitHub Actions CI runs type-check, lint, tests and production build on every push and pull request. The final phase-branch commit is verified by its latest green Actions run. Responsive and theme-aware styles are included; manual visual QA on physical mobile devices is not represented as an automated CI check.
 
-## Prompt 3 Phase 2 additions (in progress)
+## Prompt 3 Phase 2 delivery
 - Added a school-scoped financial ledger model for fee payments, invoice allocations, receipts, refund requests, approved refunds, reversals and reconciliation entries. Cash, bank transfer and manually recorded online payments are distinguished; no payment gateway is connected.
 - Added payment idempotency keys and oldest-due-first allocation logic. Overpayments are rejected rather than silently converted into credits.
 - Added refund request/approval and payment-reversal service boundaries with distinct permissions and audit records.
@@ -82,3 +82,14 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - HR Manager prepares payroll from school-scoped staff attendance, approved unpaid leave, effective-dated salary structures, bonuses, advances/loans and next-month adjustment lines. Attendance deductions use the documented rule: (basic + allowances) ÷ scheduled working days × (absent days + approved unpaid-leave days), rounded to the nearest paisa.
 - Payroll runs are idempotent per school/month and staff payslips are numbered sequentially. A different authorized user must approve the preparer's run; paid runs are locked and advance/loan installments are recovered only when a run is marked paid.
 - Teachers can see only their own payslips. Salary structures and full payroll records are limited to HR Manager and School Owner. Payroll remains browser-local demo data; no bank or payment provider is connected.
+
+- Fee collection supports student search, chosen-invoice and oldest-first allocation, partial payments, required bank references, and blocked overpayments. Online-recorded is a manual ledger entry only; no payment gateway is connected.
+- Payment records, allocations and ledger entries are append-only. Idempotency keys prevent duplicate submissions; reversals and refunds create new audited entries. Refund approval is separated from the requester.
+- Receipts use per-school RCPT-YYYY numbering, Settings branding, PDF download/print and persisted duplicate-copy tracking. Receipts include invoice allocations, method, collector and remaining balances.
+- Defaulter reminders are in-app only and idempotent by school, invoice, linked parent and month. Finance reports include daily/monthly totals, class/method/collector breakdowns, ageing, discounts, waivers and refunds, with CSV and print layouts.
+- Accountant and School Owner dashboards read Fee Collected Today, Outstanding Dues, Fee Share and Monthly Fee Collection from the real browser demo ledger. Parent and Student fee data is linked-record scoped; other non-finance roles receive no finance records.
+- Payroll includes effective-dated salary history, attendance/leave deductions, advances/loans, bonuses, adjustments, sequential payslips, prepare/review/approve/pay states, PDF payslips, department/monthly reports and bank-transfer CSV. HR Manager prepares; a different authorized user approves; paid runs are locked.
+- Payroll visibility is restricted to HR Manager and School Owner; Teachers receive only payslips for their linked staff record. Optional staff bank details support the transfer CSV. No bank provider is connected.
+- Payroll deductions use (basic + allowances) ÷ scheduled working days × (absent days + approved unpaid-leave days), rounded to the nearest paisa. A calendar day recorded both absent and as approved unpaid leave is deducted once. Paid-run corrections must target the immediately following month.
+- Added deterministic randomized ledger reconciliation coverage, idempotency and duplicate-receipt tests, refund-cap/approver tests, role/school isolation tests, and a two-school invoice → partial payments → refund → payroll approval/payment workflow.
+- Verification: GitHub Actions run #134 on commit `75d05d9` passed type-check, lint, tests and production build. Responsive mobile layouts, theme-token styling and print layouts are implemented; CI does not claim physical-device visual QA.

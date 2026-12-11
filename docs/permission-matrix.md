@@ -29,3 +29,7 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 - Finance and payroll data remain school-scoped browser demo records. These checks are not production security.
 
 - Accountant may send idempotent overdue-fee reminders as in-app notifications with `fees.send_reminders`; no email or SMS provider is connected.
+
+- Fee and finance records are returned only to Accountant and School Owner; Parent and Student receive only invoices, allocations and payment history for linked records. Other school roles receive empty finance datasets even if they can access other school modules.
+- Salary structures, advances, bonuses, payroll runs and all staff payslip data are returned only to HR Manager and School Owner. Teacher data is restricted to the linked staff record's payslips; other roles receive no payroll dataset.
+- Accountant can collect payments, request refunds and send in-app defaulter reminders. School Owner holds refund-issue and payment-reversal permissions. Online-recorded payments are manual ledger records only.
