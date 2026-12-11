@@ -4,7 +4,7 @@ import { formatCurrency,formatDate } from "@/lib/format";
 import type { DemoRole } from "@/shared/demo-types";
 import type { FeeHead,FeeStructure,FeeInvoice,FeeInvoiceLine,FeeAdjustment,LateFeeRule } from "@/shared/fees-types";
 import type { StudentRecord } from "@/shared/phase2-types";
-type Data={classes:{id:string;name:string}[];sections:{id:string;classId:string;name:string}[];sessions:{id:string;name:string;status:string}[];fees:{heads:FeeHead[];structures:FeeStructure[];invoices:FeeInvoice[];lines:FeeInvoiceLine[];adjustments:FeeAdjustment[];lateFeeRule?:LateFeeRule;students:StudentRecord[]}};
+type Data={settings?:{waiverApprovalPercent?:number};classes:{id:string;name:string}[];sections:{id:string;classId:string;name:string}[];sessions:{id:string;name:string;status:string}[];fees:{heads:FeeHead[];structures:FeeStructure[];invoices:FeeInvoice[];lines:FeeInvoiceLine[];adjustments:FeeAdjustment[];lateFeeRule?:LateFeeRule;students:StudentRecord[]}};
 type Mutation={mutateAsync:(v:unknown)=>Promise<{ok:boolean;data?:{created?:number;skipped?:number;applied?:number;totalPaisa?:number;warnings?:string[]};error?:{message:string}} >};
 type Mutations={createFeeHead:Mutation;saveFeeStructure:Mutation;saveStudentFeeOverride:Mutation;saveFeePolicy:Mutation;generateInvoices:Mutation;applyFeeAdjustment:Mutation;approveFeeAdjustment:Mutation;saveLateFeeRule:Mutation;previewLateFees:Mutation;runLateFees:Mutation};
 const toPaisa=(value:string)=>{const v=value.trim();if(!/^\d+(\.\d{1,2})?$/.test(v))return NaN;const [whole,fraction=""]=v.split(".");return Number(whole)*100+Number((fraction+"00").slice(0,2));};
