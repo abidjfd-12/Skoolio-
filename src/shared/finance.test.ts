@@ -1,0 +1,8 @@
+import {describe,expect,it} from "vitest";
+import {allocatePayment,ageingBucket,calculateInvoiceBalance,calculatePayroll} from "@/shared/finance";
+describe("finance ledger calculations",()=>{
+ it("reconciles billed, paid, reversed and refunded amounts",()=>{expect(calculateInvoiceBalance({invoiceLinesPaisa:10000,entries:[{kind:"payment",amountPaisa:-6000},{kind:"payment_reversal",amountPaisa:2000},{kind:"refund",amountPaisa:1000}]})).toEqual({billedPaisa:10000,paidPaisa:4000,refundedPaisa:1000,balancePaisa:7000});});
+ it("allocates partial payments oldest invoice first and rejects overpayment",()=>{expect(allocatePayment(700,[{invoiceId:"new",balancePaisa:500,dueDate:"2026-12-20"},{invoiceId:"old",balancePaisa:500,dueDate:"2026-12-01"}])).toEqual([{invoiceId:"old",amountPaisa:500},{invoiceId:"new",amountPaisa:200}]);expect(()=>allocatePayment(1001,[{invoiceId:"a",balancePaisa:1000,dueDate:"2026-12-01"}])).toThrow(/Overpayments/);});
+ it("assigns overdue ageing buckets",()=>{expect(ageingBucket("2026-12-10","2026-12-10")).toBe("current");expect(ageingBucket("2026-11-20","2026-12-10")).toBe("0-30");expect(ageingBucket("2026-10-01","2026-12-10")).toBe("31-60");expect(ageingBucket("2026-08-01","2026-12-10")).toBe("60+");});
+ it("deducts absences and unpaid leave using a documented working-day rule",()=>{expect(calculatePayroll({basicPaisa:260000,allowancesPaisa:26000,bonusPaisa:0,statutoryDeductionsPaisa:10000,scheduledDays:26,absentDays:1,unpaidLeaveDays:1,advanceRecoveryPaisa:5000})).toEqual({grossPaisa:286000,totalDeductionsPaisa:36000,attendanceDeductionPaisa:21000,netPaisa:250000});});
+});
