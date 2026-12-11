@@ -14,3 +14,7 @@ This is a browser-only demonstration matrix. The checks in `src/shared/permissio
 The demo service re-checks the active role for each write. Never rely on hidden navigation or client-side checks for production access control.
 
 Custom demo roles are stored as school-scoped role records. Creation rejects any permission outside the creator's permission set and rejects all platform permissions. Membership role changes reject self-edits and over-privileged assignments; deactivation rejects self-deactivation and protects the last active owner. These checks are demo logic only and must be independently enforced in Prompt 5's server/RLS layer.
+
+## Prompt 3 Phase 1 additions
+- Timetable view is available to teachers, students and parents; teachers can create/edit their assigned schedule entries, while school leadership and school administration can manage schedules.
+- Timetable writes are rechecked in the service layer. Teacher and class-section collisions block saves; room collisions are warnings only.
