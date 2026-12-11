@@ -3,7 +3,7 @@ import {beforeEach,describe,expect,it} from "vitest";
 import {db,seedDemoData} from "@/demo/db";
 import {generateInvoices,saveFeeStructure} from "@/services/fees-service";
 import {approvePayrollRun,markPayrollPaid,preparePayrollRun} from "@/services/payroll-service";
-import {approveFeeRefund,collectFeePayment,getInvoiceBalance,listFinance,markReceiptReprint,requestFeeRefund,reverseFeePayment} from "@/services/finance-service";
+import {approveFeeRefund,collectFeePayment,getInvoiceBalance,listFinance,markReceiptReprint,requestFeeRefund,reverseFeePayment,sendDefaulterReminders} from "@/services/finance-service";
 beforeEach(async()=>{await db.delete();await db.open();await seedDemoData();});
 async function invoiceFor(studentId="school-elite-student-1"){
  const session=(await db.sessions.where("schoolId").equals("school-elite").first())!;
@@ -66,4 +66,8 @@ describe("phase 2 end-to-end workflow across both demo schools",()=>{
    expect(otherFinance.payments.some(p=>p.id===first.data.payment.id||p.id===second.data.payment.id)).toBe(false);
   }
  });
+});
+
+describe("idempotent in-app defaulter reminders",()=>{
+ it("creates at most one reminder per linked parent, invoice and month",async()=>{const invoice=await invoiceFor();const first=await sendDefaulterReminders("school-elite","demo-user-accountant","accountant","2026-12-11");const second=await sendDefaulterReminders("school-elite","demo-user-accountant","accountant","2026-12-20");expect(first.ok).toBe(true);expect(second.ok).toBe(true);const rows=await db.notifications.where("schoolId").equals("school-elite").filter(n=>n.dedupeKey?.includes(invoice.id)).toArray();expect(rows.length).toBeGreaterThan(0);expect(rows.every(n=>n.dedupeKey?.endsWith("2026-12"))).toBe(true);if(first.ok&&second.ok)expect(second.data.created).toBe(0);});
 });

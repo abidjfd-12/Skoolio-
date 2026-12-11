@@ -13,7 +13,7 @@ export interface ClassRecord extends RecordBase { name: string; sortOrder: numbe
 export interface SectionRecord extends RecordBase { classId: string; name: string; capacity: number }
 export interface SubjectRecord extends RecordBase { name: string; code: string; classId: string; type: "core" | "elective" }
 export interface AuditLog extends RecordBase { actorId: string; action: string; entityType: string; entityId: string; details: string }
-export interface DemoNotification extends RecordBase { userId: string; title: string; message: string; readAt?: string }
+export interface DemoNotification extends RecordBase { userId: string; title: string; message: string; readAt?: string; dedupeKey?:string }
 export interface DemoFile extends RecordBase { name: string; mimeType: string; size: number; dataUrl: string }
 export type Result<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };
 export const ROLES: DemoRole[] = ["school_owner","principal","school_admin","accountant","teacher","parent","student","librarian","transport_manager","hr_manager","receptionist"];
