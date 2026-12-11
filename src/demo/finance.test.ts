@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import {beforeEach,describe,expect,it} from "vitest";
 import {db,seedDemoData} from "@/demo/db";
-import {generateInvoices,saveFeeStructure} from "@/services/fees-service";
+import {generateInvoices,saveFeeStructure,listFees} from "@/services/fees-service";
 import {approvePayrollRun,markPayrollPaid,preparePayrollRun} from "@/services/payroll-service";
 import {approveFeeRefund,collectFeePayment,getInvoiceBalance,listFinance,markReceiptReprint,requestFeeRefund,reverseFeePayment,sendDefaulterReminders} from "@/services/finance-service";
 beforeEach(async()=>{await db.delete();await db.open();await seedDemoData();});
@@ -70,4 +70,9 @@ describe("phase 2 end-to-end workflow across both demo schools",()=>{
 
 describe("idempotent in-app defaulter reminders",()=>{
  it("creates at most one reminder per linked parent, invoice and month",async()=>{const invoice=await invoiceFor();const first=await sendDefaulterReminders("school-elite","demo-user-accountant","accountant","2026-12-11");const second=await sendDefaulterReminders("school-elite","demo-user-accountant","accountant","2026-12-20");expect(first.ok).toBe(true);expect(second.ok).toBe(true);const rows=await db.notifications.where("schoolId").equals("school-elite").filter(n=>Boolean(n.dedupeKey?.includes(invoice.id))).toArray();expect(rows.length).toBeGreaterThan(0);expect(rows.every(n=>n.dedupeKey?.endsWith("2026-12"))).toBe(true);if(first.ok&&second.ok)expect(second.data.created).toBe(0);});
+});
+
+describe("finance data role isolation",()=>{
+ it("does not expose fee or finance records to teacher, HR Manager or principal",async()=>{for(const [userId,role] of [["demo-user-teacher","teacher"],["demo-user-hr_manager","hr_manager"],["demo-user-principal","principal"]] as const){const fees=await listFees("school-elite",userId,role);const finance=await listFinance("school-elite",userId,role);expect(fees.invoices).toHaveLength(0);expect(fees.structures).toHaveLength(0);expect(finance.payments).toHaveLength(0);expect(finance.ledger).toHaveLength(0);}});
+ it("keeps full finance data limited to Accountant and School Owner",async()=>{const accountant=await listFinance("school-elite","demo-user-accountant","accountant");const owner=await listFinance("school-elite","demo-user-school_owner","school_owner");expect(accountant).toHaveProperty("payments");expect(owner).toHaveProperty("ledger");});
 });
