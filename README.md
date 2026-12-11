@@ -77,3 +77,8 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Added a school-scoped financial ledger model for fee payments, invoice allocations, receipts, refund requests, approved refunds, reversals and reconciliation entries. Cash, bank transfer and manually recorded online payments are distinguished; no payment gateway is connected.
 - Added payment idempotency keys and oldest-due-first allocation logic. Overpayments are rejected rather than silently converted into credits.
 - Added refund request/approval and payment-reversal service boundaries with distinct permissions and audit records.
+
+## Prompt 3 Phase 2 payroll additions
+- HR Manager prepares payroll from school-scoped staff attendance, approved unpaid leave, effective-dated salary structures, bonuses, advances/loans and next-month adjustment lines. Attendance deductions use the documented rule: (basic + allowances) ÷ scheduled working days × (absent days + approved unpaid-leave days), rounded to the nearest paisa.
+- Payroll runs are idempotent per school/month and staff payslips are numbered sequentially. A different authorized user must approve the preparer's run; paid runs are locked and advance/loan installments are recovered only when a run is marked paid.
+- Teachers can see only their own payslips. Salary structures and full payroll records are limited to HR Manager and School Owner. Payroll remains browser-local demo data; no bank or payment provider is connected.
