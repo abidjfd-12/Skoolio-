@@ -7,7 +7,7 @@ This is a browser-only demonstration matrix. The checks in `src/shared/permissio
 - School Owner receives school-level permissions only; platform permissions are separate.
 - Principal and School Administrator receive no default finance or payroll permissions.
 - Accountant receives fee/financial permissions and payment collection, but refunds and discounts remain separately gated.
-- Teacher, Parent and Student scope is illustrative until assignment and relationship tables are implemented in later prompts.
+- Teacher timetable/homework scope is restricted to their linked staff record and teaching assignments. Parent and Student timetable, homework and fee views are restricted to linked child/student records.
 - Librarian, Transport Manager, HR Manager and Admission Officer have narrow module-specific defaults.
 - Platform Super Admin has platform keys only and no school-data permission.
 
@@ -20,3 +20,5 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 - Timetable writes are rechecked in the service layer. Teacher and class-section collisions block saves; room collisions are warnings only.
 
 - Fee view is granted to linked students and parents for their own/linked-child invoices only. Fee creation/editing remains with finance roles; discounts and high-value waiver approvals remain separately gated.
+
+- Fee heads, structures and invoice generation use `fees.create`; student overrides use `fees.edit`; concessions use the sensitive `fees.apply_discount`; waiver approval uses `fees.approve`; late-fee policy/runs use `fees.manage`. Parent and Student receive view-only fees access.

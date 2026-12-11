@@ -7,6 +7,7 @@ Multi-tenant school ERP for schools, academies and learning centres. Launch defa
 - Prompt 1: completed — design system, theme tokens, reusable UI, formatters, i18n, five portal shells and initial demo dashboard patterns.
 - Prompt 2 / Phase 1: completed — browser-only demo engine, local demo login, school memberships, demo permissions, settings, academic structure, audit and notification foundations.
 - Prompt 2 / Phase 2: completed — staff directory, teaching assignments, student applications/admissions/promotions, daily attendance, role-based portal screens and linked parent/student data views.
+- Prompt 3 / Phase 1: in progress — school-scoped timetable, homework, fee heads/structures, invoice generation, adjustments and late-fee workflows are being added and verified through GitHub Actions.
 - This stage uses IndexedDB in the current browser only. It does not connect to Supabase, email, SMS, payments or any external service. It is not production authentication or security.
 - Prompts 5–8 are planned to replace the repository layer with real backend code and server/RLS enforcement. Do not treat demo permissions as a security boundary.
 
@@ -48,6 +49,10 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Added local error/latency switches for exercising loading and failure states.
 - Added a school-scoped Dexie data layer and audit entries for settings and academic writes.
 - Added logo file type/size validation before storing the preview as a local data URL.
+- Added timetable periods, working days, rooms, class/teacher schedule views and hard-blocked teacher/class conflicts with room warnings.
+- Added homework drafts/publication, validated attachments, linked student submissions, grading/returns, study materials and idempotent in-app deadline notices.
+- Added standard/custom fee heads, class/session structures, student overrides, paisa-based invoice lines, sequential invoice numbers, idempotent generation, typed adjustments and capped late-fee cycles.
+- Added a lazily loaded PDF invoice generator. Fee collection, payment gateways, SMS and email are not part of Prompt 3 Phase 1.
 
 ## Prompt 2 Phase 2 delivery
 - Staff records support school-scoped creation, editing, unique employee numbers and employment status.
