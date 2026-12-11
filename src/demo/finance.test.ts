@@ -29,3 +29,41 @@ describe("refund approval and payment reversal",()=>{
  it("requires a different approver and prevents refund beyond collected amount",async()=>{const invoice=await invoiceFor();const payment=await pay(invoice.id,invoice.studentId,300000,"refund-key-00000000001");expect(payment.ok).toBe(true);if(!payment.ok)return;const excessive=await requestFeeRefund("school-elite","demo-user-accountant","accountant",{invoiceId:invoice.id,paymentId:payment.data.payment.id,amountPaisa:400000,reason:"Excess refund test"});expect(excessive.ok).toBe(false);const request=await requestFeeRefund("school-elite","demo-user-accountant","accountant",{invoiceId:invoice.id,paymentId:payment.data.payment.id,amountPaisa:200000,reason:"Approved refund test"});expect(request.ok).toBe(true);if(!request.ok)return;const self=await approveFeeRefund("school-elite","demo-user-accountant","accountant",request.data.id,true);expect(self.ok).toBe(false);const approved=await approveFeeRefund("school-elite","demo-user-school_owner","school_owner",request.data.id,true);expect(approved.ok).toBe(true);expect((await getInvoiceBalance("school-elite",invoice)).balancePaisa).toBe(2400000);});
  it("records approved reversals as new ledger entries and prevents a second reversal",async()=>{const invoice=await invoiceFor();const payment=await pay(invoice.id,invoice.studentId,300000,"reverse-key-0000000001");expect(payment.ok).toBe(true);if(!payment.ok)return;const reversed=await reverseFeePayment("school-elite","demo-user-school_owner","school_owner",payment.data.payment.id,"Duplicate receipt correction");expect(reversed.ok).toBe(true);const again=await reverseFeePayment("school-elite","demo-user-school_owner","school_owner",payment.data.payment.id,"Second reversal attempt");expect(again.ok).toBe(false);expect((await getInvoiceBalance("school-elite",invoice)).balancePaisa).toBe(2500000);});
 });
+
+describe("phase 2 end-to-end workflow across both demo schools",()=>{
+ it("collects two partial payments, issues receipts, refunds with separate approval and completes payroll in each school",async()=>{
+  for(const schoolId of ["school-elite","school-noor"]){
+   const student=(await db.students.where("schoolId").equals(schoolId).filter(s=>s.status==="active").first())!;
+   const enrollment=(await db.enrollments.where("schoolId").equals(schoolId).filter(e=>e.studentId===student.id&&e.status==="active").first())!;
+   const session=(await db.sessions.where("schoolId").equals(schoolId).filter(s=>s.status==="active").first())!;
+   const head=(await db.feeHeads.where("schoolId").equals(schoolId).filter(h=>h.active).first())!;
+   const structure=await saveFeeStructure(schoolId,"demo-user-accountant","accountant",{sessionId:session.id,classId:enrollment.classId,sectionId:enrollment.sectionId,headId:head.id,amountPaisa:1000000,frequency:"monthly",dueDay:10});
+   expect(structure.ok).toBe(true);
+   const generated=await generateInvoices(schoolId,"demo-user-accountant","accountant",{sessionId:session.id,periodKey:"2026-12",dueDate:"2026-12-10",classId:enrollment.classId,sectionId:enrollment.sectionId});
+   expect(generated.ok).toBe(true);
+   const invoice=(await db.feeInvoices.where("schoolId").equals(schoolId).filter(i=>i.studentId===student.id&&i.periodKey==="2026-12").first())!;
+   const first=await collectFeePayment(schoolId,"demo-user-accountant","accountant",{studentId:student.id,invoiceIds:[invoice.id],amountPaisa:200000,method:"cash",idempotencyKey:schoolId+"-e2e-first-payment-key"});
+   const second=await collectFeePayment(schoolId,"demo-user-accountant","accountant",{studentId:student.id,invoiceIds:[invoice.id],amountPaisa:300000,method:"bank_transfer",referenceNumber:"BANK-"+schoolId,idempotencyKey:schoolId+"-e2e-second-payment-key"});
+   expect(first.ok&&second.ok).toBe(true);
+   if(!first.ok||!second.ok)return;
+   expect(first.data.receipt.receiptNo).toBe("RCPT-2026-0001");
+   expect(second.data.receipt.receiptNo).toBe("RCPT-2026-0002");
+   const request=await requestFeeRefund(schoolId,"demo-user-accountant","accountant",{invoiceId:invoice.id,paymentId:second.data.payment.id,amountPaisa:50000,reason:"E2E partial refund"});
+   expect(request.ok).toBe(true);
+   if(!request.ok)return;
+   const refund=await approveFeeRefund(schoolId,"demo-user-school_owner","school_owner",request.data.id,true);
+   expect(refund.ok).toBe(true);
+   expect((await getInvoiceBalance(schoolId,invoice)).balancePaisa).toBe(550000);
+   const prepared=await preparePayrollRun(schoolId,"demo-user-hr_manager","hr_manager","2026-12");
+   expect(prepared.ok).toBe(true);
+   if(!prepared.ok)return;
+   const approved=await approvePayrollRun(schoolId,"demo-user-school_owner","school_owner",prepared.data.run.id);
+   expect(approved.ok).toBe(true);
+   const paid=await markPayrollPaid(schoolId,"demo-user-school_owner","school_owner",prepared.data.run.id,{method:"bank_transfer",reference:"PAYROLL-"+schoolId});
+   expect(paid.ok).toBe(true);
+   const otherSchool=schoolId==="school-elite"?"school-noor":"school-elite";
+   const otherFinance=await listFinance(otherSchool,undefined,"accountant");
+   expect(otherFinance.payments.some(p=>p.id===first.data.payment.id||p.id===second.data.payment.id)).toBe(false);
+  }
+ });
+});
