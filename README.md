@@ -7,7 +7,7 @@ Multi-tenant school ERP for schools, academies and learning centres. Launch defa
 - Prompt 1: completed — design system, theme tokens, reusable UI, formatters, i18n, five portal shells and initial demo dashboard patterns.
 - Prompt 2 / Phase 1: completed — browser-only demo engine, local demo login, school memberships, demo permissions, settings, academic structure, audit and notification foundations.
 - Prompt 2 / Phase 2: completed — staff directory, teaching assignments, student applications/admissions/promotions, daily attendance, role-based portal screens and linked parent/student data views.
-- Prompt 3 / Phase 1: in progress — school-scoped timetable, homework, fee heads/structures, invoice generation, adjustments and late-fee workflows are being added and verified through GitHub Actions.
+- Prompt 3 / Phase 1: completed — school-scoped timetable and conflict checks, homework/submissions/grading, fee heads/structures, idempotent invoices, concessions/waiver approvals, late-fee preview/run, student/parent fee views and lazy-loaded invoice PDFs. GitHub Actions CI is green for the phase branch.
 - This stage uses IndexedDB in the current browser only. It does not connect to Supabase, email, SMS, payments or any external service. It is not production authentication or security.
 - Prompts 5–8 are planned to replace the repository layer with real backend code and server/RLS enforcement. Do not treat demo permissions as a security boundary.
 
@@ -62,3 +62,12 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Teacher data is limited to assigned class sections. Parent and student portal data is limited to explicitly linked student records.
 - Both demo schools include sample staff, teaching assignments, student records, enrollments and attendance. Existing browser demo data is backfilled when Phase 2 is first opened.
 - All workflows remain browser-local demonstrations. Production identity, authorization, tenant isolation and audit integrity must be implemented server-side in later prompts.
+
+## Prompt 3 Phase 1 delivery
+- Timetable setup supports Monday–Saturday working days, lesson periods, breaks/lunch and rooms. Weekly class/section and teacher views support drag/drop editing, mobile agenda/sheet editing, copy-day and print layouts. Teacher/class overlaps block saves; room overlaps display warnings.
+- Homework supports teacher-assignment-scoped drafts/publication, validated file attachments, student text/file submissions, late detection, resubmission rules, grading/feedback/returns, study materials, pending counts and idempotent in-app deadline notices.
+- Fees support standard/custom heads, class/session/section structures, student-specific overrides, monthly/one-time/per-exam billing, invoice filters and bulk generation. Invoice numbering is per school/year; invoice lines are idempotent by student/session/period/head and all amounts are integer paisa.
+- Concessions, scholarships, discounts and waivers are separate adjustment lines with reasons. The waiver threshold is configurable; high-value waivers require approval by a different user. Late fees support flat/per-day rules, grace days, caps, preview and once-per-cycle audited application.
+- Student and parent fee views are read-only and scoped to the student's or linked children's records. Invoice PDFs are generated with a lazy-loaded pdf-lib import.
+- This remains a browser-only demo. No payment gateway, email, SMS, payroll, or external provider is connected; those later workflows remain in their assigned prompts.
+- Verification: GitHub Actions CI run #94 passed type-check, lint, tests and production build for commit `fa392fc`. Responsive and theme-aware styles are included; manual visual QA on physical mobile devices is not represented as an automated CI check.
