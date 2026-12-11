@@ -53,6 +53,7 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Added homework drafts/publication, validated attachments, linked student submissions, grading/returns, study materials and idempotent in-app deadline notices.
 - Added standard/custom fee heads, class/session structures, student overrides, paisa-based invoice lines, sequential invoice numbers, idempotent generation, typed adjustments and capped late-fee cycles.
 - Added a lazily loaded PDF invoice generator. Fee collection, payment gateways, SMS and email are not part of Prompt 3 Phase 1.
+- Added a teacher Overview card for today's assigned classes, using the Asia/Karachi timetable and shared 12-hour time formatter.
 
 ## Prompt 2 Phase 2 delivery
 - Staff records support school-scoped creation, editing, unique employee numbers and employment status.
