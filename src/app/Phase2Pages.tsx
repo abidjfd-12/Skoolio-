@@ -1,7 +1,7 @@
 import { useMemo,useState } from "react";
 import { Card,Button,Input,Select,StatusChip } from "@/components/ui";
 import type { DemoRole } from "@/shared/demo-types";
-import type { StaffRecord,StudentRecord,AttendanceStatus } from "@/shared/phase2-types";
+import type { StaffRecord,AttendanceStatus } from "@/shared/phase2-types";
 import { hasPermission } from "@/shared/permissions";
 type Data={staff:StaffRecord[];assignments:{id:string;staffId:string;classId:string;sectionId:string;subjectId:string;academicSessionId:string}[];students:StudentRecord[];enrollments:{id:string;studentId:string;sessionId:string;classId:string;sectionId:string;rollNumber:string;status:string}[];attendance:{id:string;studentId:string;date:string;status:AttendanceStatus;sectionId:string}[];classes:{id:string;name:string}[];sections:{id:string;classId:string;name:string;capacity:number}[];subjects:{id:string;classId:string;name:string;code:string}[];sessions:{id:string;name:string;status:string}[]};
 type Mutations={createStaff:{mutateAsync:(v:unknown)=>Promise<any>};updateStaff:{mutateAsync:(v:{id:string;data:unknown})=>Promise<any>};createAssignment:{mutateAsync:(v:unknown)=>Promise<any>};createStudent:{mutateAsync:(v:unknown)=>Promise<any>};admitStudent:{mutateAsync:(v:{studentId:string;placement:{sessionId:string;classId:string;sectionId:string}})=>Promise<any>};promoteStudent:{mutateAsync:(v:{studentId:string;placement:{sessionId:string;classId:string;sectionId:string}})=>Promise<any>};saveAttendance:{mutateAsync:(v:any)=>Promise<any>}};
