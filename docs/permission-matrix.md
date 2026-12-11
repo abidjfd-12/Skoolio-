@@ -1,0 +1,16 @@
+# Skoolio demo permission matrix
+
+This is a browser-only demonstration matrix. The checks in `src/shared/permissions.ts` and the service layer are UX/demo controls, not a security boundary. Prompt 5 must replace authorization with server-verified permissions and database row-level security.
+
+- The catalog contains 20 modules and 10 independent actions per module, plus the sensitive permission keys.
+- `view` never implies create, edit, delete, approve, publish or manage.
+- School Owner receives school-level permissions only; platform permissions are separate.
+- Principal and School Administrator receive no default finance or payroll permissions.
+- Accountant receives fee/financial permissions and payment collection, but refunds and discounts remain separately gated.
+- Teacher, Parent and Student scope is illustrative until assignment and relationship tables are implemented in later prompts.
+- Librarian, Transport Manager, HR Manager and Admission Officer have narrow module-specific defaults.
+- Platform Super Admin has platform keys only and no school-data permission.
+
+The demo service re-checks the active role for each write. Never rely on hidden navigation or client-side checks for production access control.
+
+Custom demo roles are stored as school-scoped role records. Creation rejects any permission outside the creator's permission set and rejects all platform permissions. Membership role changes reject self-edits and over-privileged assignments; deactivation rejects self-deactivation and protects the last active owner. These checks are demo logic only and must be independently enforced in Prompt 5's server/RLS layer.

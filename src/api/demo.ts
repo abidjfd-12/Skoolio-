@@ -1,0 +1,32 @@
+import { db, seedDemoData } from "@/demo/db";
+export async function initializeDemo(){await seedDemoData();return db.schools.toArray();}
+export async function getSchoolData(schoolId:string,userId?:string){
+ await seedDemoData();
+ const [school,settings,users,roles,memberships,allMemberships,sessions,classes,sections,subjects,auditLogs,notifications]=await Promise.all([
+  db.schools.get(schoolId),
+  db.settings.where("schoolId").equals(schoolId).first(),
+  db.users.toArray(),
+  db.roles.where("schoolId").equals(schoolId).toArray(),
+  db.memberships.where("schoolId").equals(schoolId).toArray(),
+  userId?db.memberships.where("userId").equals(userId).toArray():Promise.resolve([]),
+  db.sessions.where("schoolId").equals(schoolId).toArray(),
+  db.classes.where("schoolId").equals(schoolId).sortBy("sortOrder"),
+  db.sections.where("schoolId").equals(schoolId).toArray(),
+  db.subjects.where("schoolId").equals(schoolId).toArray(),
+  db.auditLogs.where("schoolId").equals(schoolId).toArray(),
+  db.notifications.where("schoolId").equals(schoolId).toArray()
+ ]);
+ return {school,settings,users:users.filter(u=>memberships.some(m=>m.userId===u.id)),schoolUsers:users.filter(u=>memberships.some(m=>m.userId===u.id)),roles,memberships,allMemberships,sessions,classes,sections,subjects,auditLogs,notifications};
+}
+export async function demoLogin(userId:string,schoolId?:string){
+ await seedDemoData();const user=await db.users.get(userId);if(!user)throw new Error("Demo user not found.");
+ if(user.isPlatformAdmin)return {user,school:null,membership:null};
+ const membership=await db.memberships.where("[schoolId+userId]").equals([schoolId??"",userId]).first();
+ if(!membership||membership.status!=="active")throw new Error("No active membership found for this school.");
+ const school=await db.schools.get(membership.schoolId);if(!school)throw new Error("School not found.");return {user,school,membership};
+}
+
+export async function validatePlatformDemoUser(userId:string){const user=await db.users.get(userId);return !!user?.isPlatformAdmin;}
+export async function switchDemoSchool(userId:string,schoolId:string){const membership=await db.memberships.where("[schoolId+userId]").equals([schoolId,userId]).first();return !!membership&&membership.status==="active";}
+export async function markDemoNotificationRead(schoolId:string,id:string){const item=await db.notifications.get(id);if(!item||item.schoolId!==schoolId)throw new Error("Notification is not in the active school.");await db.notifications.update(id,{readAt:new Date().toISOString(),updatedAt:new Date().toISOString()});}
+export async function resetDemoWorkspace(){await seedDemoData(true);}

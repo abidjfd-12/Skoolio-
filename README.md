@@ -4,17 +4,23 @@
 Multi-tenant school ERP for schools, academies and learning centres. Launch defaults: Pakistan, PKR, English.
 
 ## Delivery status
-- Prompt 1 / Phase 1: foundation scaffold, theme system, English i18n, school-aware formatters, reusable UI/chart primitives, and interactive component showcase.
-- Prompt 1 / Phase 2: completed — five portal shells, role-based navigation, responsive desktop/mobile navigation, and demo dashboards for School Administration, Teacher, Student, Parent and Platform Super Admin.
-- Both Prompt 1 phases are frontend-only. No backend, authentication, tenant authorization, payment integration or production data exists yet. Demo role switching is explicitly illustrative and does not enforce real permissions. Sign-out and school/branch switching are presentation-only controls until authentication and tenant management are implemented.
+- Prompt 1: completed — design system, theme tokens, reusable UI, formatters, i18n, five portal shells and initial demo dashboard patterns.
+- Prompt 2 / Phase 1: browser-only demo engine, local demo login, school memberships, demo permissions, settings, academic structure, audit and notification foundations.
+- This stage uses IndexedDB in the current browser only. It does not connect to Supabase, email, SMS, payments or any external service. It is not production authentication or security.
+- Prompts 5–8 are planned to replace the repository layer with real backend code and server/RLS enforcement. Do not treat demo permissions as a security boundary.
 
 ## Stack
-React 18, Vite, strict TypeScript, Tailwind CSS, React Router, TanStack Query, Zustand, React Hook Form, Zod, Recharts, lucide-react, Framer Motion, i18next, Vitest and Testing Library.
+React 18, Vite, strict TypeScript, Tailwind CSS, React Router, TanStack Query, Zustand, React Hook Form, Zod, Dexie/IndexedDB, Recharts, lucide-react, Framer Motion, i18next and Vitest.
 
-## Structure
-- `src/app`: providers and app entry views; `src/components/ui`: reusable primitives; `src/components/charts`: chart wrappers.
-- `src/features`: future feature modules; `src/lib`: shared formatters; `src/i18n`: translations; `src/mocks`: isolated future demo data.
-- `src/styles`: semantic theme tokens; `src/types`: shared contracts; `docs`: architecture; `supabase`: reserved for later prompts.
+## Demo login
+Run `npm install` then `npm run dev`. Choose one of the two sample schools and a role on the demo login screen. Each school has demo accounts for all 11 school roles; Platform Super Admin is a separate platform-only demo account. Demo account selection does not use passwords or send email.
+
+## Demo data and reset
+- `Elite Public School, Quetta`
+- `Al-Noor Academy, Dera Allah Yar`
+- Academic session 2026–27, Nursery–Class 10, sections A/B and 12 seeded subjects per class.
+- Records are persisted in this browser's IndexedDB and do not sync to another device or user.
+- Reset local demo records in Settings → Demo, or clear this site's browser storage.
 
 ## Local commands
 Requires Node.js 20+ and npm.
@@ -28,15 +34,19 @@ npm run build
 ```
 
 ## Environment and secrets
-Copy `.env.example` to `.env.local`. Only public browser values belong in `VITE_*` variables. Never commit secrets or service-role keys.
+Copy `.env.example` to `.env.local`. The demo stage needs no credentials or external service keys. Never commit secrets.
 
-## Design and formatting
-CSS variables in `src/styles/globals.css` own light/dark semantic tokens. Theme defaults to system preference. i18next starts with English. All school-aware currency, number, percent, date and time formatting is centralized in `src/lib/format.ts` and accepts a `SchoolSettings` object.
+## Architecture
+The demo data path is UI → TanStack Query hooks → typed API functions → Zod-validated services → repository interfaces → Dexie tables. Shared permission rules and school-scoped data conventions live under `src/shared`. UI code does not import mock dashboard records as its source of truth for the new demo workspace.
+
+## Security and honesty
+Client-side role checks are for demonstrating navigation and workflows only. A user can inspect or modify browser storage. Production authorization, tenant isolation, audit integrity and sensitive access must be enforced by server-side checks and database RLS in the later backend prompts. Demo login does not verify identity.
 
 ## Additions
-- Introduced a typed school-settings contract so each tenant can later configure currency, locale, date format, timezone and language.
-- Added five role-specific portal home screens, an admin dashboard with KPI cards and charts, and role-specific navigation groups.\n- Added a floating desktop sidebar, compact/tablet navigation, mobile bottom tabs and More sheet, mobile tab scroll restoration, Android/browser back handling, long-press quick actions, global search shortcut and demo-only role switcher.\n- Kept all portal sample records and dashboard metrics isolated in `src/mocks/portal.ts`.\n- Preserved the development-only `/dev/components` design-system showcase.
-- Supabase folder remains intentionally empty; no fake connection status or credentials were added.
+- Seeded two demo schools with the same role account able to switch between their memberships.
+- Added local error/latency switches for exercising loading and failure states.
+- Added a school-scoped Dexie data layer and audit entries for settings and academic writes.
+- Added logo file type/size validation before storing the preview as a local data URL.
 
-## Verification
-A GitHub Actions workflow runs type-check, lint, unit tests and production build on pushes and pull requests. Prompt 1 / Phase 2 quality checks passed on commit `5b8354802cec8b105f3043d8195cf87dc61ee1cf`.\n\n`npm install` currently reports 10 dependency advisories (5 moderate, 3 high, 2 critical). They have not been force-upgraded because that could introduce breaking dependency changes; review and resolve them before production release. The production build also reports a large JavaScript chunk (~833 kB minified); code-splitting should be part of the later performance pass.
+## Known scope limits for this phase
+Staff, student admissions, attendance, and the remaining portal workflows are intentionally not implemented in Phase 1; they belong to Phase 2. Custom demo roles are restricted to the creator’s permission set; system role assignment, self-promotion prevention and last-owner protection are enforced in the demo service. Relationship-level teacher/parent/student scopes remain deferred until the relevant assignment and family data is introduced.
