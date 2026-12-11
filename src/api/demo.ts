@@ -2,6 +2,8 @@ import { listPhase2 } from "@/services/phase2-service";
 import { listTimetable } from "@/services/timetable-service";
 import { listHomework } from "@/services/homework-service";
 import { listFees } from "@/services/fees-service";
+import { listFinance } from "@/services/finance-service";
+import { listPayroll } from "@/services/payroll-service";
 import { db, seedDemoData } from "@/demo/db";
 export async function initializeDemo(){await seedDemoData();return db.schools.toArray();}
 export async function getSchoolData(schoolId:string,userId?:string){
@@ -25,7 +27,9 @@ export async function getSchoolData(schoolId:string,userId?:string){
  const timetable=await listTimetable(schoolId,userId,currentUser?.role);
  const homework=await listHomework(schoolId,userId,currentUser?.role);
  const fees=await listFees(schoolId,userId,currentUser?.role);
- return {...phase2,timetable,homework,fees,school,settings,users:users.filter(u=>memberships.some(m=>m.userId===u.id)),schoolUsers:users.filter(u=>memberships.some(m=>m.userId===u.id)),roles,memberships,allMemberships,sessions,classes,sections,subjects,auditLogs,notifications};
+ const finance=await listFinance(schoolId,userId,currentUser?.role);
+ const payroll=await listPayroll(schoolId,userId,currentUser?.role);
+ return {...phase2,timetable,homework,fees,finance,payroll,school,settings,users:users.filter(u=>memberships.some(m=>m.userId===u.id)),schoolUsers:users.filter(u=>memberships.some(m=>m.userId===u.id)),roles,memberships,allMemberships,sessions,classes,sections,subjects,auditLogs,notifications};
 }
 export async function demoLogin(userId:string,schoolId?:string){
  await seedDemoData();const user=await db.users.get(userId);if(!user)throw new Error("Demo user not found.");

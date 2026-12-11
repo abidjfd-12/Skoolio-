@@ -3,13 +3,13 @@ export const MODULES: PermissionModule[] = ["dashboard","students","staff","acad
 export const ACTIONS: PermissionAction[] = ["view","create","edit","delete","approve","reject","publish","export","print","manage"];
 const keys = (modules: PermissionModule[], actions: PermissionAction[] = ["view"]): PermissionKey[] => modules.flatMap(m => actions.map(a => `${m}.${a}` as PermissionKey));
 const common = ["dashboard","portals"] as PermissionModule[];
-const owner = keys(MODULES.filter(m => m !== "platform"), ACTIONS).concat(["fees.collect_payment","fees.issue_refund","fees.apply_discount","exams.modify_marks","exams.publish_results","attendance.correct","payroll.process","payroll.approve_salary","users.manage","roles.assign","settings.change","audit.view"]);
+const owner = keys(MODULES.filter(m => m !== "platform"), ACTIONS).concat(["fees.collect_payment","fees.issue_refund","fees.request_refund","fees.send_reminders","fees.reverse_payment","fees.apply_discount","exams.modify_marks","exams.publish_results","attendance.correct","payroll.process","payroll.approve_salary","users.manage","roles.assign","settings.change","audit.view"]);
 export const ROLE_PERMISSIONS: Record<DemoRole, PermissionKey[]> = {
  school_owner: owner,
  principal: [...keys([...common,"students","staff","academics","attendance","timetable","exams","homework","communication","events","reports"],["view","create","edit","approve","publish","export","print"]), "attendance.correct"],
  school_admin: [...keys(["dashboard","students","staff","academics","timetable","communication","events","reports"],["view","create","edit","approve","reject","export","print"])],
- accountant: [...keys(["dashboard","fees","reports"],["view","create","edit","export","print"]), "fees.collect_payment"],
- teacher: [...keys(["dashboard","academics","attendance","homework","timetable","communication"],["view","create","edit","publish"]),],
+ accountant: [...keys(["dashboard","fees","reports"],["view","create","edit","export","print"]), "fees.collect_payment","fees.request_refund","fees.send_reminders"],
+ teacher: [...keys(["dashboard","academics","attendance","homework","timetable","communication"],["view","create","edit","publish"]), "payroll.self_view"],
  parent: [...keys(["dashboard","portals","communication","attendance","students","reports","timetable","homework","fees"],["view"]), "communication.create"],
  student: [...keys(["dashboard","portals","academics","homework","attendance","exams","library","timetable","fees"],["view"]), "homework.create"],
  librarian: keys(["dashboard","library"],["view","create","edit","delete","manage"]),

@@ -22,3 +22,14 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 - Fee view is granted to linked students and parents for their own/linked-child invoices only. Fee creation/editing remains with finance roles; discounts and high-value waiver approvals remain separately gated.
 
 - Fee heads, structures and invoice generation use `fees.create`; student overrides use `fees.edit`; concessions use the sensitive `fees.apply_discount`; waiver approval uses `fees.approve`; late-fee policy/runs use `fees.manage`. Parent and Student receive view-only fees access.
+
+## Prompt 3 Phase 2 additions
+- Fee collection is restricted by `fees.collect_payment`; refunds require `fees.issue_refund` and approval by a different user. Payment corrections require `fees.reverse_payment` and an approval/reason.
+- HR Manager can prepare payroll with `payroll.process`; only an approver with `payroll.approve_salary` can approve, and the preparer cannot approve their own run. Teachers receive `payroll.self_view` only for their own payslips.
+- Finance and payroll data remain school-scoped browser demo records. These checks are not production security.
+
+- Accountant may send idempotent overdue-fee reminders as in-app notifications with `fees.send_reminders`; no email or SMS provider is connected.
+
+- Fee and finance records are returned only to Accountant and School Owner; Parent and Student receive only invoices, allocations and payment history for linked records. Other school roles receive empty finance datasets even if they can access other school modules.
+- Salary structures, advances, bonuses, payroll runs and all staff payslip data are returned only to HR Manager and School Owner. Teacher data is restricted to the linked staff record's payslips; other roles receive no payroll dataset.
+- Accountant can collect payments, request refunds and send in-app defaulter reminders. School Owner holds refund-issue and payment-reversal permissions. Online-recorded payments are manual ledger records only.
