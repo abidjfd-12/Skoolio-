@@ -72,3 +72,8 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Student and parent fee views are read-only and scoped to the student's or linked children's records. Invoice PDFs are generated with a lazy-loaded pdf-lib import.
 - This remains a browser-only demo. No payment gateway, email, SMS, payroll, or external provider is connected; those later workflows remain in their assigned prompts.
 - Verification: GitHub Actions CI runs type-check, lint, tests and production build on every push and pull request. The final phase-branch commit is verified by its latest green Actions run. Responsive and theme-aware styles are included; manual visual QA on physical mobile devices is not represented as an automated CI check.
+
+## Prompt 3 Phase 2 additions (in progress)
+- Added a school-scoped financial ledger model for fee payments, invoice allocations, receipts, refund requests, approved refunds, reversals and reconciliation entries. Cash, bank transfer and manually recorded online payments are distinguished; no payment gateway is connected.
+- Added payment idempotency keys and oldest-due-first allocation logic. Overpayments are rejected rather than silently converted into credits.
+- Added refund request/approval and payment-reversal service boundaries with distinct permissions and audit records.

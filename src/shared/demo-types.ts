@@ -1,7 +1,7 @@
 export type DemoRole = "school_owner" | "principal" | "school_admin" | "accountant" | "teacher" | "parent" | "student" | "librarian" | "transport_manager" | "hr_manager" | "receptionist" | "platform_super_admin";
 export type PermissionAction = "view" | "create" | "edit" | "delete" | "approve" | "reject" | "publish" | "export" | "print" | "manage";
 export type PermissionModule = "dashboard" | "students" | "staff" | "academics" | "attendance" | "fees" | "exams" | "timetable" | "homework" | "library" | "transport" | "communication" | "payroll" | "inventory" | "events" | "reports" | "roles" | "settings" | "portals" | "platform";
-export type PermissionKey = `${PermissionModule}.${PermissionAction}` | "fees.collect_payment" | "fees.issue_refund" | "fees.reverse_payment" | "payroll.self_view" | "fees.apply_discount" | "exams.modify_marks" | "exams.publish_results" | "attendance.correct" | "payroll.process" | "payroll.approve_salary" | "users.manage" | "roles.assign" | "settings.change" | "audit.view";
+export type PermissionKey = `${PermissionModule}.${PermissionAction}` | "fees.collect_payment" | "fees.issue_refund" | "fees.request_refund" | "fees.reverse_payment" | "payroll.self_view" | "fees.apply_discount" | "exams.modify_marks" | "exams.publish_results" | "attendance.correct" | "payroll.process" | "payroll.approve_salary" | "users.manage" | "roles.assign" | "settings.change" | "audit.view";
 export interface RecordBase { id: string; schoolId: string; createdAt: string; updatedAt: string; createdBy: string }
 export interface School { id: string; name: string; slug: string }
 export interface DemoUser { id: string; name: string; email: string; role: DemoRole; isPlatformAdmin?: boolean }
