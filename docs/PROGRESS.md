@@ -19,6 +19,7 @@
 - [x] The next accessibility scan isolated a critical unlabeled file input in the Homework study-material panel (and a related student attachment input); both now have visible labels.
 - [x] Added a Fees UI smoke test that generates invoices twice and verifies the displayed invoice count does not increase on the second run.
 - [x] Strengthened mobile checks to assert invoice rows become vertical cards and the last primary button/invoice row remain above the fixed bottom tab bar.
+- [x] Accountant collection-screen assertion was made exact after the page exposed both an H1 and H2 with similar text; no application behavior was changed.
 - [ ] Final Playwright matrix and workflow run pending after these additions.
 - [ ] Fix all real failures and rerun until green.
 - [ ] Phase 1 QA PR and merge: pending.
