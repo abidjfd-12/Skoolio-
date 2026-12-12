@@ -9,7 +9,9 @@
 - [x] Added browser checks for horizontal overflow, mobile navigation visibility/count/touch dimensions, key timetable/homework/fees screens, console errors and axe serious/critical violations.
 - [x] Added per-screen screenshots and Playwright HTML report artifact upload in GitHub Actions.
 - [x] First CI exposed Vitest auto-discovering Playwright specs; fixed by excluding the dedicated `e2e/` tree from Vitest. This keeps the Playwright suite active under its own runner and does not remove coverage.
-- [ ] Phase 1 automated QA CI run: rerun pending after test-runner separation.
+- [x] CI type-check, lint, unit tests and production build passed on run #150.
+- [x] Corrected the test breakpoint: the 820px tablet is tested as tablet/desktop navigation; mobile-only bottom-tab assertions apply to the 360px and 390px viewports.
+- [ ] Final Playwright matrix run pending after breakpoint correction.
 - [ ] Fix all real failures and rerun until green.
 - [ ] Phase 1 QA PR and merge: pending.
 - Certification, only after green CI: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
