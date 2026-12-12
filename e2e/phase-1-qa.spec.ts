@@ -165,7 +165,7 @@ test("late homework submission displays an alert icon and Late text, then teache
   await page.reload();
   await openPage(page, "Homework");
   const persistedStudentItem = page.locator(".demo-homework-item").filter({ hasText: title });
-  const lateChip = persistedStudentItem.locator(".status-late");
+  const lateChip = persistedStudentItem.locator(".status-chip").filter({ hasText: /^late$/i });
   await expect(lateChip).toContainText("late");
   await expect(lateChip.locator("svg")).toBeVisible();
 
