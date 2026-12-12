@@ -27,10 +27,11 @@
 - [x] The late-homework browser test waits for the saved-submission confirmation and asserts the updated Late chip and alert icon in the same student view, avoiding an unnecessary full reload.
 - [x] The late status uses the shared `status-error` chip class with the literal `late` label and alert SVG; the E2E selector now asserts that actual semantic UI rather than assuming a `status-late` CSS class.
 - [x] Fixed two further browser-test issues found in CI: restore the 390px viewport after a full page reload before checking mobile navigation, and use an exact label match where the Fees page has both Amount and Flat amount fields.
-- [ ] Final Playwright matrix and workflow run pending after these corrections.
-- [ ] Fix all real failures and rerun until green.
+- [x] Final Playwright matrix and workflow run #175 completed successfully: type-check, lint, unit tests, production build and Playwright E2E all green.
+- [x] Playwright result: 15 passed, 0 failed (Chromium emulation).
+- [x] Screenshots and HTML report uploaded as artifact [phase-1-playwright-report-and-screenshots](https://github.com/abidjfd-12/Skoolio-/actions/runs/48936653753).
+- [x] Automated certification: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
 - [ ] Phase 1 QA PR and merge: pending.
-- Certification, only after green CI: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
 - Known scope note: CI uses emulated Chromium viewports; it does not test a physical device.
 
 ## Prompt 3 — Phase 2
