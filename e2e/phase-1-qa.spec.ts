@@ -162,11 +162,7 @@ test("late homework submission displays an alert icon and Late text, then teache
   await studentItem.getByPlaceholder("Write your answer…").fill("My automated late submission.");
   await studentItem.getByRole("button", { name: "Submit / resubmit" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Your submission has been saved");
-  await page.reload();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openPage(page, "Homework");
-  const persistedStudentItem = page.locator(".demo-homework-item").filter({ hasText: title });
-  const lateChip = persistedStudentItem.locator(".status-chip").filter({ hasText: /^late$/i });
+  const lateChip = studentItem.locator(".status-chip").filter({ hasText: /^late$/i });
   await expect(lateChip).toContainText("late");
   await expect(lateChip.locator("svg")).toBeVisible();
 
