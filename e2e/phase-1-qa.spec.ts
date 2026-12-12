@@ -163,6 +163,7 @@ test("late homework submission displays an alert icon and Late text, then teache
   await studentItem.getByRole("button", { name: "Submit / resubmit" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Your submission has been saved");
   await page.reload();
+  await page.setViewportSize({ width: 390, height: 844 });
   await openPage(page, "Homework");
   const persistedStudentItem = page.locator(".demo-homework-item").filter({ hasText: title });
   const lateChip = persistedStudentItem.locator(".status-chip").filter({ hasText: /^late$/i });
@@ -187,7 +188,7 @@ test("accountant invoice generation does not duplicate invoices when repeated", 
   await login(page, "Accountant");
   await openPage(page, "Fees");
   const period = new Date().toISOString().slice(0, 7);
-  await page.getByLabel("Amount (PKR)").fill("25000");
+  await page.getByLabel("Amount (PKR)", { exact: true }).fill("25000");
   await page.getByRole("button", { name: "Save fee structure" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Fee structure saved");
   await page.getByLabel("Period (YYYY-MM / once / exam:name)").fill(period);
