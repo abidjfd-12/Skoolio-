@@ -24,7 +24,7 @@
 - [x] Late-homework browser test now explicitly selects the first available section and teacher-assigned subject before publishing, matching the role-scoped form options.
 - [x] Corrected the fee-screen heading assertion to the real accessible heading.
 - [x] The invoice UI smoke test now creates a fee structure before generating the monthly invoices, then verifies a second generation does not increase invoice rows.
-- [x] The late-homework browser test now waits for the saved-submission confirmation and reloads before asserting the persisted Late chip and alert icon.
+- [x] The late-homework browser test waits for the saved-submission confirmation and asserts the updated Late chip and alert icon in the same student view, avoiding an unnecessary full reload.
 - [x] The late status uses the shared `status-error` chip class with the literal `late` label and alert SVG; the E2E selector now asserts that actual semantic UI rather than assuming a `status-late` CSS class.
 - [x] Fixed two further browser-test issues found in CI: restore the 390px viewport after a full page reload before checking mobile navigation, and use an exact label match where the Fees page has both Amount and Flat amount fields.
 - [ ] Final Playwright matrix and workflow run pending after these corrections.
