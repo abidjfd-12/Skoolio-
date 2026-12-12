@@ -14,7 +14,9 @@
 - [x] First full Playwright run (#150) produced 3 passing and 9 failing tests; it captured screenshots, traces and videos in artifact 16599769574.
 - [x] Root causes identified: mobile compact labels use the first word only; School Administrator does not have all admin-only modules; dark theme incorrectly used the light accent navy as the sidebar surface, causing serious contrast failures.
 - [x] Corrected mobile label matching, reserved the full screen matrix for School Owner while retaining a dedicated School Administrator login test, and switched dark sidebar/action/avatar foregrounds to high-contrast colors.
-- [ ] Final Playwright matrix run pending after these corrections.
+- [x] Added a service-level regression test for the same-teacher/same-period hard conflict, including a clear error message assertion.
+- [x] Added a browser workflow for teacher draft/publish → student late submission (alert icon + Late text) → teacher review/grading.
+- [ ] Final Playwright matrix and workflow run pending after these additions.
 - [ ] Fix all real failures and rerun until green.
 - [ ] Phase 1 QA PR and merge: pending.
 - Certification, only after green CI: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
