@@ -8,7 +8,8 @@
 - [x] Added viewport/theme matrix: 360×740, 390×844, 820×1180 and 1440×900; light and dark themes.
 - [x] Added browser checks for horizontal overflow, mobile navigation visibility/count/touch dimensions, key timetable/homework/fees screens, console errors and axe serious/critical violations.
 - [x] Added per-screen screenshots and Playwright HTML report artifact upload in GitHub Actions.
-- [ ] Phase 1 automated QA CI run: pending after this commit.
+- [x] First CI exposed Vitest auto-discovering Playwright specs; fixed by excluding the dedicated `e2e/` tree from Vitest. This keeps the Playwright suite active under its own runner and does not remove coverage.
+- [ ] Phase 1 automated QA CI run: rerun pending after test-runner separation.
 - [ ] Fix all real failures and rerun until green.
 - [ ] Phase 1 QA PR and merge: pending.
 - Certification, only after green CI: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
