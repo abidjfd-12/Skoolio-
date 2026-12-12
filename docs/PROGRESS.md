@@ -44,7 +44,7 @@
 
 The Phase 2 feature implementation is already merged to `main` in PR #3 (`feat(demo): fee collection, receipts, refunds, finance reports, payroll`). This branch preserves that implementation and adds the requested browser verification; the existing `prompt-3-phase-2` branch is retained unchanged because its PR has already been merged.
 
-- [ ] 2A — Ledger + collection: browser flow for partial collection, receipt preview and payment history across Elite Public School and Al-Noor Academy at all four viewports and both themes. Test written; CI pending. Added the collection-tab reset between viewport/theme iterations and constrained the generated invoice due date to the selected billing month.
+- [ ] 2A — Ledger + collection: browser flow for partial collection, receipt preview and payment history across Elite Public School and Al-Noor Academy at all four viewports and both themes. Test written; CI pending. Added the collection-tab reset between viewport/theme iterations, constrained the generated invoice due date to the selected billing month, and aligned school selectors with the exact visible school names in the login cards.
 - [ ] 2B — Receipts + refunds: pending.
 - [ ] 2C — Defaulters + reports: pending.
 - [ ] 2D — Payroll core: pending.
