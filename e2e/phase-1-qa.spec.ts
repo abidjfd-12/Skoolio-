@@ -74,11 +74,22 @@ for (const viewport of viewports) {
         await expect(tabs).toBeVisible();
         await expect(tabs.locator("button")).toHaveCount(5);
         const tabRect = await tabs.boundingBox();
-        const lastRow = page.locator(".demo-content").last();
-        const lastRect = await lastRow.boundingBox();
         expect(tabRect).not.toBeNull();
-        expect(lastRect).not.toBeNull();
-        expect((lastRect?.y ?? 0) + (lastRect?.height ?? 0)).toBeGreaterThan((tabRect?.y ?? 0));
+        const lastPrimary = page.locator(".demo-fees button").last();
+        await lastPrimary.scrollIntoViewIfNeeded();
+        const primaryRect = await lastPrimary.boundingBox();
+        expect(primaryRect).not.toBeNull();
+        expect((primaryRect?.y ?? 0) + (primaryRect?.height ?? 0)).toBeLessThanOrEqual((tabRect?.y ?? 0) + 1);
+        const invoiceRows = page.locator(".demo-invoice-row");
+        if (await invoiceRows.count()) {
+          const lastInvoice = invoiceRows.last();
+          const cardLayout = await lastInvoice.evaluate(node => getComputedStyle(node).flexDirection);
+          expect(cardLayout).toBe("column");
+          await lastInvoice.scrollIntoViewIfNeeded();
+          const invoiceRect = await lastInvoice.boundingBox();
+          expect(invoiceRect).not.toBeNull();
+          expect((invoiceRect?.y ?? 0) + (invoiceRect?.height ?? 0)).toBeLessThanOrEqual((tabRect?.y ?? 0) + 1);
+        }
         const targets = await tabs.locator("button").evaluateAll(nodes => nodes.map(node => {
           const r = node.getBoundingClientRect(); return { width: r.width, height: r.height };
         }));
@@ -158,4 +169,21 @@ test("late homework submission displays an alert icon and Late text, then teache
   await review.getByLabel("Feedback").fill("Automated QA review");
   await review.getByRole("button", { name: "Grade" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Submission graded");
+});
+
+
+test("accountant invoice generation does not duplicate invoices when repeated", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "Accountant");
+  await openPage(page, "Fees");
+  const period = new Date().toISOString().slice(0, 7);
+  await page.getByLabel("Period (YYYY-MM / once / exam:name)").fill(period);
+  await page.getByLabel("Due date").fill(period + "-10");
+  const invoices = page.locator(".demo-invoice-row");
+  await page.getByRole("button", { name: "Generate invoices" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
+  const afterFirst = await invoices.count();
+  await page.getByRole("button", { name: "Generate invoices" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
+  expect(await invoices.count()).toBe(afterFirst);
 });
