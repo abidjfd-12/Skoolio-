@@ -1,0 +1,21 @@
+# Skoolio delivery progress
+
+## Prompt 3 — Phase 1 automated QA
+
+- [x] Existing Phase 1 feature implementation is already merged to `main` via PR #2.
+- [x] Added Playwright Chromium configuration and `npm run test:e2e`.
+- [x] Added automated login coverage for School Administrator, Teacher, Student, Parent and Accountant in Elite Public School.
+- [x] Added viewport/theme matrix: 360×740, 390×844, 820×1180 and 1440×900; light and dark themes.
+- [x] Added browser checks for horizontal overflow, mobile navigation visibility/count/touch dimensions, key timetable/homework/fees screens, console errors and axe serious/critical violations.
+- [x] Added per-screen screenshots and Playwright HTML report artifact upload in GitHub Actions.
+- [ ] Phase 1 automated QA CI run: pending after this commit.
+- [ ] Fix all real failures and rerun until green.
+- [ ] Phase 1 QA PR and merge: pending.
+- Certification, only after green CI: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
+- Known scope note: CI uses emulated Chromium viewports; it does not test a physical device.
+
+## Prompt 3 — Phase 2
+
+- Existing source and README on `main` already contain finance collection, receipts/refunds, defaulters/reports, payroll and payslip features.
+- These existing implementations have not yet been independently re-audited against every Phase 2 acceptance criterion in this task.
+- Required automated Playwright coverage and per-checkpoint progress/CI verification remain pending.
