@@ -39,3 +39,15 @@
 - Existing source and README on `main` already contain finance collection, receipts/refunds, defaulters/reports, payroll and payslip features.
 - These existing implementations have not yet been independently re-audited against every Phase 2 acceptance criterion in this task.
 - Required automated Playwright coverage and per-checkpoint progress/CI verification remain pending.
+
+## Prompt 3 — Phase 2 automated QA
+
+The Phase 2 feature implementation is already merged to `main` in PR #3 (`feat(demo): fee collection, receipts, refunds, finance reports, payroll`). This branch preserves that implementation and adds the requested browser verification; the existing `prompt-3-phase-2` branch is retained unchanged because its PR has already been merged.
+
+- [ ] 2A — Ledger + collection: browser flow for partial collection, receipt preview and payment history across Elite Public School and Al-Noor Academy at all four viewports and both themes. Test written; CI pending.
+- [ ] 2B — Receipts + refunds: pending.
+- [ ] 2C — Defaulters + reports: pending.
+- [ ] 2D — Payroll core: pending.
+- [ ] 2E — Payslips + wrap-up: pending.
+- Functional test evidence already present in `src/demo/finance.test.ts` and `src/demo/payroll.test.ts`: duplicate payment idempotency, immutable ledger, refund cap and separate approver, payroll prepare/approve/pay separation and locking, teacher-only payslip scope, reminder deduplication, and two-school finance/payroll walkthrough.
+- [ ] Phase 2 Playwright matrix, CI and final PR: pending.
