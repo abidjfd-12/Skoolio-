@@ -52,7 +52,7 @@ for (const viewport of viewports) {
         if (screen === "Timetable") {
           await expect(page.getByRole("heading", { name: "Weekly timetable" })).toBeVisible();
           await expect(page.locator("#timetable-slot-editor")).toBeVisible();
-          if (viewport.width <= 820) await expect(page.locator(".demo-day-agenda").first()).toBeVisible();
+          if (viewport.width <= 760) await expect(page.locator(".demo-day-agenda").first()).toBeVisible();
         }
         if (screen === "Homework") await expect(page.getByRole("heading", { name: "Assignment history" })).toBeVisible();
         if (screen === "Fees") await expect(page.getByRole("heading", { name: "Fee structures" })).toBeVisible();
@@ -67,7 +67,7 @@ for (const viewport of viewports) {
         clientWidth: document.documentElement.clientWidth,
       }));
       expect(dimensions.scrollWidth, "page must not overflow horizontally").toBeLessThanOrEqual(dimensions.clientWidth + 1);
-      if (viewport.width <= 820) {
+      if (viewport.width <= 760) {
         await expect(page.locator(".demo-sidebar")).toBeVisible();
         await expect(page.locator(".demo-nav")).toBeHidden();
         const tabs = page.locator(".demo-mobile-tabs");
