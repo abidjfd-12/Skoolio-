@@ -20,6 +20,7 @@
 - [x] Added a Fees UI smoke test that generates invoices twice and verifies the displayed invoice count does not increase on the second run.
 - [x] Strengthened mobile checks to assert invoice rows become vertical cards and the last primary button/invoice row remain above the fixed bottom tab bar.
 - [x] Accountant collection-screen assertion was made exact after the page exposed both an H1 and H2 with similar text; no application behavior was changed.
+- [x] Added a mobile-wide assertion for every visible button (not only bottom tabs) to enforce 44×44px minimum targets; added matching mobile CSS minimums for buttons and form controls.
 - [ ] Final Playwright matrix and workflow run pending after these additions.
 - [ ] Fix all real failures and rerun until green.
 - [ ] Phase 1 QA PR and merge: pending.
