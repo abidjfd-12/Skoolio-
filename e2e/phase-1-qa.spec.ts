@@ -55,7 +55,7 @@ for (const viewport of viewports) {
           if (viewport.width <= 760) await expect(page.locator(".demo-day-agenda").first()).toBeVisible();
         }
         if (screen === "Homework") await expect(page.getByRole("heading", { name: "Assignment history" })).toBeVisible();
-        if (screen === "Fees") await expect(page.getByRole("heading", { name: "Fee structures" })).toBeVisible();
+        if (screen === "Fees") await expect(page.getByRole("heading", { name: "Fee heads & structures" })).toBeVisible();
         const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
         const serious = axe.violations.filter(v => v.impact === "serious" || v.impact === "critical");
         expect(serious, JSON.stringify(serious.map(v => ({ id: v.id, help: v.help, nodes: v.nodes.length })), null, 2)).toEqual([]);
@@ -161,7 +161,11 @@ test("late homework submission displays an alert icon and Late text, then teache
   await expect(studentItem).toBeVisible();
   await studentItem.getByPlaceholder("Write your answer…").fill("My automated late submission.");
   await studentItem.getByRole("button", { name: "Submit / resubmit" }).click();
-  const lateChip = studentItem.locator(".status-late");
+  await expect(page.locator(".demo-notice")).toContainText("Your submission has been saved");
+  await page.reload();
+  await openPage(page, "Homework");
+  const persistedStudentItem = page.locator(".demo-homework-item").filter({ hasText: title });
+  const lateChip = persistedStudentItem.locator(".status-late");
   await expect(lateChip).toContainText("late");
   await expect(lateChip.locator("svg")).toBeVisible();
 
@@ -183,6 +187,9 @@ test("accountant invoice generation does not duplicate invoices when repeated", 
   await login(page, "Accountant");
   await openPage(page, "Fees");
   const period = new Date().toISOString().slice(0, 7);
+  await page.getByLabel("Amount (PKR)").fill("25000");
+  await page.getByRole("button", { name: "Save fee structure" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Fee structure saved");
   await page.getByLabel("Period (YYYY-MM / once / exam:name)").fill(period);
   await page.getByLabel("Due date").fill(period + "-10");
   const invoices = page.locator(".demo-invoice-row");
