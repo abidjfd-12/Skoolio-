@@ -121,3 +121,41 @@ for (const role of ["School Administrator", "Teacher", "Student", "Parent", "Acc
     await expect(page.locator("body")).not.toContainText(/Unable to load demo data/i);
   });
 }
+
+
+test("late homework submission displays an alert icon and Late text, then teacher can review it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const title = "Automated late homework QA " + Date.now();
+  await login(page, "Teacher");
+  await openPage(page, "Homework");
+  await page.getByLabel("Assignment title").fill(title);
+  await page.getByLabel("Instructions").fill("Complete this automated QA assignment.");
+  await page.getByLabel("Due date & time").fill("2020-01-01T09:00");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  const teacherItem = page.locator(".demo-homework-item").filter({ hasText: title });
+  await expect(teacherItem).toBeVisible();
+  await teacherItem.getByRole("button", { name: "Publish" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Assignment published");
+
+  await page.locator(".demo-signout").click();
+  await login(page, "Student");
+  await openPage(page, "Homework");
+  const studentItem = page.locator(".demo-homework-item").filter({ hasText: title });
+  await expect(studentItem).toBeVisible();
+  await studentItem.getByPlaceholder("Write your answer…").fill("My automated late submission.");
+  await studentItem.getByRole("button", { name: "Submit / resubmit" }).click();
+  const lateChip = studentItem.locator(".status-late");
+  await expect(lateChip).toContainText("late");
+  await expect(lateChip.locator("svg")).toBeVisible();
+
+  await page.locator(".demo-signout").click();
+  await login(page, "Teacher");
+  await openPage(page, "Homework");
+  const reviewItem = page.locator(".demo-homework-item").filter({ hasText: title });
+  const review = reviewItem.locator(".demo-review-row");
+  await expect(review).toContainText("late");
+  await review.getByLabel("Marks").fill("8");
+  await review.getByLabel("Feedback").fill("Automated QA review");
+  await review.getByRole("button", { name: "Grade" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Submission graded");
+});
