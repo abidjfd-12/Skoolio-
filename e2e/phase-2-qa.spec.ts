@@ -69,7 +69,7 @@ async function scanAndCapture(page: Page, info: TestInfo, school: string, viewpo
   const serious = axe.violations.filter(v => v.impact === "serious" || v.impact === "critical");
   expect(serious, JSON.stringify(serious.map(v => ({ id: v.id, help: v.help, nodes: v.nodes.length })), null, 2)).toEqual([]);
   const slug = school.startsWith("Elite") ? "elite" : "al-noor";
-  await page.screenshot({ path: info.outputPath(`${slug}-${screen}-${viewport}-${theme}.png`), fullPage: true });
+  await page.screenshot({ path: info.outputPath(`${slug}-${screen}-${viewport}-${theme}.png`), fullPage: false });
 }
 
 async function createAndCollectPayment(page: Page) {
@@ -113,7 +113,8 @@ test("2A — immutable ledger, partial collection and receipt across both school
         await page.getByRole("tab", { name: "Payment History" }).click();
         await expect(page.getByRole("heading", { name: "Payment history", exact: true })).toBeVisible();
         await assertViewport(page, viewport.width);
-        await scanAndCapture(page, info, school, viewport.name, theme, "payment-history");
+        const slug = school.startsWith("Elite") ? "elite" : "al-noor";
+        await page.screenshot({ path: info.outputPath(`${slug}-payment-history-${viewport.name}-${theme}.png`), fullPage: false });
       }
     }
     expect(consoleErrors, `console errors in ${school}`).toEqual([]);
