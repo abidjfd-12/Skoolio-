@@ -78,7 +78,7 @@ async function createAndCollectPayment(page: Page) {
   await page.getByRole("button", { name: "Save fee structure" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Fee structure saved");
   const period = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit" }).format(new Date());
-  const dueDate = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  const dueDate = period + "-28";
   await page.getByLabel("Period (YYYY-MM / once / exam:name)").fill(period);
   await page.getByLabel("Due date").fill(dueDate);
   await page.getByRole("button", { name: "Generate invoices" }).click();
@@ -105,6 +105,7 @@ test("2A — immutable ledger, partial collection and receipt across both school
       for (const theme of themes) {
         await setTheme(page, theme);
         await openPage(page, "Collect Fee");
+        await page.getByRole("tab", { name: "Collect Fee" }).click();
         await expect(page.locator(".demo-receipt-preview")).toBeVisible();
         await expect(page.getByRole("heading", { name: "Collect fee", exact: true })).toBeVisible();
         await assertViewport(page, viewport.width);
