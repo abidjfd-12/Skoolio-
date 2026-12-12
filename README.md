@@ -32,6 +32,7 @@ npm run dev
 npm run type-check
 npm run lint
 npm test
+npm run test:e2e
 npm run build
 ```
 
@@ -93,3 +94,9 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Payroll deductions use (basic + allowances) ÷ scheduled working days × (absent days + approved unpaid-leave days), rounded to the nearest paisa. A calendar day recorded both absent and as approved unpaid leave is deducted once. Paid-run corrections must target the immediately following month.
 - Added deterministic randomized ledger reconciliation coverage, idempotency and duplicate-receipt tests, refund-cap/approver tests, role/school isolation tests, and a two-school invoice → partial payments → refund → payroll approval/payment workflow.
 - Verification: GitHub Actions run #134 on commit `75d05d9` passed type-check, lint, tests and production build. Responsive mobile layouts, theme-token styling and print layouts are implemented; CI does not claim physical-device visual QA.
+
+## Automated browser QA
+- Playwright Chromium runs in GitHub Actions against the production Vite preview. It covers Elite Public School demo logins for School Administrator, Teacher, Student, Parent and Accountant.
+- Responsive matrix: 360×740, 390×844, 820×1180 and 1440×900 in light and dark themes. Automated checks cover horizontal overflow, mobile navigation, touch target dimensions, key timetable/homework/fees screens, browser console errors and axe serious/critical accessibility violations.
+- CI uploads the Playwright HTML report, screenshots, traces and other test results as the `phase-1-playwright-report-and-screenshots` artifact.
+- Certification is limited to emulated Chromium viewports; no physical phone or tablet is claimed as tested. Full certification wording is used only after the QA workflow is green.
