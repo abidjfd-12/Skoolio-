@@ -7,5 +7,5 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": path.resolve(root, "./src") } },
-  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"], coverage: { reporter: ["text", "html"] } },
+  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"], exclude: ["e2e/**", "**/node_modules/**", "**/dist/**"], coverage: { reporter: ["text", "html"] } },
 });
