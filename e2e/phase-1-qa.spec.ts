@@ -56,6 +56,9 @@ for (const viewport of viewports) {
         }
         if (screen === "Homework") await expect(page.getByRole("heading", { name: "Assignment history" })).toBeVisible();
         if (screen === "Fees") await expect(page.getByRole("heading", { name: "Fee structures" })).toBeVisible();
+        const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        const serious = axe.violations.filter(v => v.impact === "serious" || v.impact === "critical");
+        expect(serious, JSON.stringify(serious.map(v => ({ id: v.id, help: v.help, nodes: v.nodes.length })), null, 2)).toEqual([]);
         await page.screenshot({ path: testInfo.outputPath(`${screen.toLowerCase()}-${theme}.png`), fullPage: true });
       }
 
@@ -86,9 +89,6 @@ for (const viewport of viewports) {
       } else {
         await expect(page.locator(".demo-nav")).toBeVisible();
       }
-      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-      const serious = axe.violations.filter(v => v.impact === "serious" || v.impact === "critical");
-      expect(serious, JSON.stringify(serious.map(v => ({ id: v.id, help: v.help, nodes: v.nodes.length })), null, 2)).toEqual([]);
       expect(consoleErrors, "browser console/page errors").toEqual([]);
     });
   }
