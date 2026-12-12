@@ -84,7 +84,7 @@ async function createAndCollectPayment(page: Page) {
   await page.getByRole("button", { name: "Generate invoices" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
   await openPage(page, "Collect Fee");
-  await page.getByLabel("Student").selectOption({ index: 1 });
+  await page.locator(".demo-finance .demo-form-grid select").first().selectOption({ index: 1 });
   const auto = page.getByLabel("Apply to oldest outstanding invoices automatically");
   if (!(await auto.isChecked())) await auto.check();
   await page.getByLabel("Amount (PKR)", { exact: true }).fill("5000");
