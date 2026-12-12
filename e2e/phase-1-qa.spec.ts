@@ -143,6 +143,8 @@ test("late homework submission displays an alert icon and Late text, then teache
   const title = "Automated late homework QA " + Date.now();
   await login(page, "Teacher");
   await openPage(page, "Homework");
+  await page.getByLabel("Section").selectOption({ index: 0 });
+  await page.getByLabel("Subject").selectOption({ index: 0 });
   await page.getByLabel("Assignment title").fill(title);
   await page.getByLabel("Instructions").fill("Complete this automated QA assignment.");
   await page.getByLabel("Due date & time").fill("2020-01-01T09:00");
