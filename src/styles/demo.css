@@ -24,3 +24,12 @@
 .demo-payroll{display:grid;gap:16px}.demo-payroll h2{font:600 18px Fraunces,Lora,serif;margin:0 0 7px}.demo-payroll .demo-form-grid{margin:12px 0}.demo-payroll .demo-list-row{gap:12px}@media(max-width:760px){.demo-payroll .demo-finance-heading{flex-direction:column}}
 /* Automated QA: keep the fixed mobile navigation comfortably tappable. */
 @media(max-width:760px){.demo-mobile-tabs button{min-width:44px;min-height:44px}}
+
+
+/* Dark-mode contrast: the sidebar uses the dedicated dark surface token, not the light accent navy. */
+:root[data-theme=dark] .demo-sidebar{background:var(--sidebar);color:var(--cream)}
+:root[data-theme=dark] .demo-sidebar .brand-mark,
+:root[data-theme=dark] .demo-sidebar .demo-school-icon,
+:root[data-theme=dark] .demo-sidebar .demo-nav button.active{color:#1B2B48}
+:root[data-theme=dark] .demo-app .btn-primary{background:var(--sidebar);color:var(--cream)}
+:root[data-theme=dark] .demo-app .avatar{background:#2F6A8D;color:#fff}
