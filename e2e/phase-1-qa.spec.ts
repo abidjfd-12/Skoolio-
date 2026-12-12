@@ -127,7 +127,7 @@ for (const role of ["School Administrator", "Teacher", "Student", "Parent", "Acc
     }
     if (role === "Accountant") {
       await openPage(page, "Collect Fee");
-      await expect(page.getByRole("heading", { name: /Collect fee/i })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Collect Fee", exact: true })).toBeVisible();
     }
     await expect(page.locator("body")).not.toContainText(/Unable to load demo data/i);
   });
