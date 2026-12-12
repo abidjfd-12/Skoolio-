@@ -97,6 +97,10 @@ for (const viewport of viewports) {
           expect(target.width).toBeGreaterThanOrEqual(44);
           expect(target.height).toBeGreaterThanOrEqual(44);
         }
+        const undersizedButtons = await page.locator("button:visible").evaluateAll(nodes => nodes.map(node => {
+          const r = node.getBoundingClientRect(); return { label: node.textContent?.trim() ?? "", width: r.width, height: r.height };
+        }).filter(target => target.width < 44 || target.height < 44));
+        expect(undersizedButtons, JSON.stringify(undersizedButtons)).toEqual([]);
       } else {
         await expect(page.locator(".demo-nav")).toBeVisible();
       }
