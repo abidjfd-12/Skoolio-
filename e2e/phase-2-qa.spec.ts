@@ -1,0 +1,121 @@
+import { test, expect, type Page, type TestInfo } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const schools = ["Elite Public School, Quetta", "Al-Noor Academy, Dera Allah Yar"];
+const viewports = [
+  { name: "mobile-360", width: 360, height: 740 },
+  { name: "mobile-390", width: 390, height: 844 },
+  { name: "tablet-820", width: 820, height: 1180 },
+  { name: "desktop-1440", width: 1440, height: 900 },
+];
+const themes = ["light", "dark"] as const;
+
+async function login(page: Page, schoolName: string, role: string) {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
+  const school = page.locator(".demo-school-card").filter({ hasText: schoolName }).first();
+  await school.getByRole("button", { name: new RegExp(role, "i") }).click();
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
+}
+
+async function signOut(page: Page) {
+  await page.locator(".demo-signout").click();
+  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
+}
+
+async function openPage(page: Page, name: string) {
+  const mobileTabs = page.locator(".demo-mobile-tabs");
+  if (await mobileTabs.isVisible()) {
+    const direct = mobileTabs.getByRole("button", { name: new RegExp(name.split(" ")[0], "i") });
+    if (await direct.count()) await direct.click();
+    else {
+      await mobileTabs.getByRole("button", { name: /More/i }).click();
+      await page.locator(".demo-more-sheet").getByRole("button", { name: new RegExp(name, "i") }).click();
+    }
+  } else {
+    await page.locator(".demo-nav").getByRole("button", { name: new RegExp(name, "i") }).click();
+  }
+}
+
+async function setTheme(page: Page, theme: "light" | "dark") {
+  const current = await page.locator("html").getAttribute("data-theme");
+  if (current !== theme) await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}
+
+async function assertViewport(page: Page, width: number) {
+  const dimensions = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(dimensions.scrollWidth, "no horizontal page overflow").toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  if (width <= 760) {
+    await expect(page.locator(".demo-nav")).toBeHidden();
+    const tabs = page.locator(".demo-mobile-tabs");
+    await expect(tabs).toBeVisible();
+    await expect(tabs.locator("button").count()).resolves.toBeLessThanOrEqual(5);
+    const small = await page.locator("button:visible").evaluateAll(nodes => nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      return { label: node.textContent?.trim() ?? "", width: r.width, height: r.height };
+    }).filter(x => x.width < 44 || x.height < 44));
+    expect(small).toEqual([]);
+  } else {
+    await expect(page.locator(".demo-nav")).toBeVisible();
+  }
+}
+
+async function scanAndCapture(page: Page, info: TestInfo, school: string, viewport: string, theme: string, screen: string) {
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  const serious = axe.violations.filter(v => v.impact === "serious" || v.impact === "critical");
+  expect(serious, JSON.stringify(serious.map(v => ({ id: v.id, help: v.help, nodes: v.nodes.length })), null, 2)).toEqual([]);
+  const slug = school.startsWith("Elite") ? "elite" : "al-noor";
+  await page.screenshot({ path: info.outputPath(`${slug}-${screen}-${viewport}-${theme}.png`), fullPage: true });
+}
+
+async function createAndCollectPayment(page: Page) {
+  await openPage(page, "Fees");
+  await page.getByLabel("Amount (PKR)", { exact: true }).fill("25000");
+  await page.getByRole("button", { name: "Save fee structure" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Fee structure saved");
+  const period = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit" }).format(new Date());
+  const dueDate = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Period (YYYY-MM / once / exam:name)").fill(period);
+  await page.getByLabel("Due date").fill(dueDate);
+  await page.getByRole("button", { name: "Generate invoices" }).click();
+  await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
+  await openPage(page, "Collect Fee");
+  await page.getByLabel("Student").selectOption({ index: 1 });
+  const auto = page.getByLabel("Apply to oldest outstanding invoices automatically");
+  if (!(await auto.isChecked())) await auto.check();
+  await page.getByLabel("Amount (PKR)", { exact: true }).fill("5000");
+  await page.getByRole("button", { name: "Confirm payment" }).click();
+  await expect(page.locator(".demo-receipt-preview")).toBeVisible();
+}
+
+test("2A — immutable ledger, partial collection and receipt across both schools/viewports/themes", async ({ page }, info) => {
+  test.setTimeout(240_000);
+  for (const school of schools) {
+    const consoleErrors: string[] = [];
+    page.on("console", msg => { if (msg.type() === "error") consoleErrors.push(msg.text()); });
+    page.on("pageerror", error => consoleErrors.push(error.message));
+    await login(page, school, "Accountant");
+    await createAndCollectPayment(page);
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const theme of themes) {
+        await setTheme(page, theme);
+        await openPage(page, "Collect Fee");
+        await expect(page.locator(".demo-receipt-preview")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Collect fee", exact: true })).toBeVisible();
+        await assertViewport(page, viewport.width);
+        await scanAndCapture(page, info, school, viewport.name, theme, "collection-receipt");
+        await page.getByRole("tab", { name: "Payment History" }).click();
+        await expect(page.getByRole("heading", { name: "Payment history", exact: true })).toBeVisible();
+        await assertViewport(page, viewport.width);
+        await scanAndCapture(page, info, school, viewport.name, theme, "payment-history");
+      }
+    }
+    expect(consoleErrors, `console errors in ${school}`).toEqual([]);
+    await signOut(page);
+  }
+});
