@@ -1,7 +1,7 @@
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const schools = ["Elite Public School, Quetta", "Al-Noor Academy, Dera Allah Yar"];
+const schools = ["Elite Public School", "Al-Noor Academy"];
 const viewports = [
   { name: "mobile-360", width: 360, height: 740 },
   { name: "mobile-390", width: 390, height: 844 },
