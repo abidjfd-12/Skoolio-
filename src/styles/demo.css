@@ -33,3 +33,11 @@
 :root[data-theme=dark] .demo-sidebar .demo-nav button.active{color:#1B2B48}
 :root[data-theme=dark] .demo-app .btn-primary{background:var(--sidebar);color:var(--cream)}
 :root[data-theme=dark] .demo-app .avatar{background:#2F6A8D;color:#fff}
+
+
+/* Mobile touch controls: preserve a 44px minimum target across the demo shell. */
+@media(max-width:760px){
+  .demo-app button{min-width:44px;min-height:44px}
+  .demo-app input:not([type=checkbox]):not([type=radio]),.demo-app select,.demo-app textarea{min-height:44px}
+  .demo-app .demo-icon-button{width:44px;height:44px}
+}
