@@ -22,7 +22,10 @@
 - [x] Accountant collection-screen assertion was made exact after the page exposed both an H1 and H2 with similar text; no application behavior was changed.
 - [x] Added a mobile-wide assertion for every visible button (not only bottom tabs) to enforce 44×44px minimum targets; added matching mobile CSS minimums for buttons and form controls.
 - [x] Late-homework browser test now explicitly selects the first available section and teacher-assigned subject before publishing, matching the role-scoped form options.
-- [ ] Final Playwright matrix and workflow run pending after these additions.
+- [x] Corrected the fee-screen heading assertion to the real accessible heading.
+- [x] The invoice UI smoke test now creates a fee structure before generating the monthly invoices, then verifies a second generation does not increase invoice rows.
+- [x] The late-homework browser test now waits for the saved-submission confirmation and reloads before asserting the persisted Late chip and alert icon.
+- [ ] Final Playwright matrix and workflow run pending after these corrections.
 - [ ] Fix all real failures and rerun until green.
 - [ ] Phase 1 QA PR and merge: pending.
 - Certification, only after green CI: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
