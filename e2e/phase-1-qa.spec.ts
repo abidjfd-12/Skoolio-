@@ -21,7 +21,7 @@ async function openPage(page: Page, name: string) {
   const desktopNav = page.locator(".demo-nav");
   const mobileTabs = page.locator(".demo-mobile-tabs");
   if (await mobileTabs.isVisible()) {
-    const direct = mobileTabs.getByRole("button", { name: new RegExp(name, "i") });
+    const direct = mobileTabs.getByRole("button", { name: new RegExp(name.split(" ")[0], "i") });
     if (await direct.count()) await direct.click();
     else {
       await mobileTabs.getByRole("button", { name: /More/i }).click();
@@ -40,7 +40,7 @@ for (const viewport of viewports) {
       const consoleErrors: string[] = [];
       page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
       page.on("pageerror", error => consoleErrors.push(error.message));
-      await login(page, "School Administrator");
+      await login(page, "School Owner");
       if (theme === "dark") await page.getByRole("button", { name: "Toggle theme" }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme).catch(async () => {
         await expect(page.locator("body")).toHaveClass(/dark/);
@@ -94,7 +94,7 @@ for (const viewport of viewports) {
   }
 }
 
-for (const role of ["Teacher", "Student", "Parent", "Accountant"]) {
+for (const role of ["School Administrator", "Teacher", "Student", "Parent", "Accountant"]) {
   test(`demo login and scoped workspace: ${role}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, role);
