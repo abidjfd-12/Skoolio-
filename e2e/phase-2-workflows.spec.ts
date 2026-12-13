@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const schools = ["Elite Public School", "Al-Noor Academy"];
 
@@ -52,6 +53,33 @@ async function createCollectedPayment(page: Page) {
   return invoiceNo;
 }
 
+
+
+async function setTheme(page: Page, theme: "light" | "dark") {
+  const current = await page.locator("html").getAttribute("data-theme");
+  if (current !== theme) await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}
+
+async function assertResponsiveAxe(page: Page) {
+  const dimensions = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const serious = axe.violations.filter(v => v.impact === "serious" || v.impact === "critical");
+  expect(serious, JSON.stringify(serious.map(v => ({ id: v.id, help: v.help, nodes: v.nodes.length })), null, 2)).toEqual([]);
+}
+
+const payrollViewports = [
+  { name: "mobile-390", width: 390, height: 844 },
+  { name: "desktop-1440", width: 1440, height: 900 },
+];
+const payrollThemes = ["light", "dark"] as const;
+
 async function logout(page: Page) {
   await page.locator(".demo-signout").click();
   await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
@@ -95,6 +123,8 @@ for (const school of schools) {
     page.setDefaultTimeout(10_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, school, "Accountant");
+    await expect(page.getByText("Fee Collected Today", { exact: true })).toBeVisible();
+    await expect(page.getByText("Outstanding Dues", { exact: true })).toBeVisible();
     await createCollectedPayment(page);
     await openPage(page, "Finance Reports");
     await page.getByRole("tab", { name: "Defaulters" }).click();
@@ -146,4 +176,72 @@ for (const school of schools) {
     await page.getByRole("button", { name: "Download PDF" }).first().click();
     expect((await download).suggestedFilename().endsWith(".pdf")).toBe(true);
   });
+}
+
+
+for (const school of schools) {
+  for (const viewport of payrollViewports) {
+    for (const theme of payrollThemes) {
+      test(`2D — payroll workspace and review layout · ${school} · ${viewport.name} · ${theme}`, async ({ page }) => {
+        test.setTimeout(90_000);
+        page.setDefaultTimeout(10_000);
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await login(page, school, "HR Manager");
+        await setTheme(page, theme);
+        await openPage(page, "Payroll");
+        await page.getByRole("tab", { name: "Payroll Runs" }).click();
+        await expect(page.getByLabel("Payroll month")).toBeVisible();
+        await assertResponsiveAxe(page);
+        const month = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Karachi", year: "numeric", month: "2-digit",
+        }).format(new Date());
+        await page.getByLabel("Payroll month").fill(month);
+        await page.getByRole("button", { name: "Prepare payroll" }).click();
+        await expect(page.locator(".demo-notice")).toContainText("Payroll prepared for");
+        const run = page.locator(".demo-list-row").filter({ hasText: month }).first();
+        await expect(run).toBeVisible();
+        await run.getByRole("button", { name: "View" }).click();
+        await expect(page.getByRole("heading", { name: /Payroll review/ })).toBeVisible();
+        await assertResponsiveAxe(page);
+      });
+
+      test(`2E — teacher payslip layout and PDF · ${school} · ${viewport.name} · ${theme}`, async ({ page }) => {
+        test.setTimeout(120_000);
+        page.setDefaultTimeout(10_000);
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        const month = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Karachi", year: "numeric", month: "2-digit",
+        }).format(new Date());
+        await login(page, school, "HR Manager");
+        await setTheme(page, theme);
+        await openPage(page, "Payroll");
+        await page.getByRole("tab", { name: "Payroll Runs" }).click();
+        await page.getByLabel("Payroll month").fill(month);
+        await page.getByRole("button", { name: "Prepare payroll" }).click();
+        await expect(page.locator(".demo-notice")).toContainText("Payroll prepared for");
+        await logout(page);
+        await login(page, school, "School Owner");
+        await setTheme(page, theme);
+        await openPage(page, "Payroll");
+        await page.getByRole("tab", { name: "Payroll Runs" }).click();
+        const ownerRun = page.locator(".demo-list-row").filter({ hasText: month }).first();
+        await expect(ownerRun).toBeVisible();
+        await ownerRun.getByRole("button", { name: "View" }).click();
+        await page.getByRole("button", { name: "Approve payroll (different user)" }).click();
+        await expect(page.locator(".demo-notice")).toContainText("Payroll run approved by a separate approver");
+        await page.getByLabel("Reference (required for bank transfer)").fill("QA-MATRIX-" + school.replaceAll(" ", "-"));
+        await page.getByRole("button", { name: "Mark payroll paid" }).click();
+        await expect(page.locator(".demo-notice")).toContainText("Payroll marked paid");
+        await logout(page);
+        await login(page, school, "Teacher");
+        await setTheme(page, theme);
+        await openPage(page, "My Payslips");
+        await expect(page.getByRole("heading", { name: "My payslips", exact: true }).first()).toBeVisible();
+        await assertResponsiveAxe(page);
+        const download = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Download PDF" }).first().click();
+        expect((await download).suggestedFilename().endsWith(".pdf")).toBe(true);
+      });
+    }
+  }
 }
