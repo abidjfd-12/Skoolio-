@@ -13,6 +13,22 @@ describe("parent and student portal scope",()=>{
   expect(parent.students.map(s=>s.id)).toEqual(["school-elite-student-1"]);
   const otherSchool=await getStudentPortalSnapshot("school-noor","demo-user-parent","parent");expect(otherSchool.students.map(s=>s.id)).toEqual(["school-noor-student-1"]);expect(otherSchool.students.some(s=>s.id==="school-elite-student-1")).toBe(false);
  });
+ it("returns only fee receipts belonging to the student's own or parent-linked records",async()=>{
+  const stamp="2026-12-13T00:00:00.000Z";
+  await db.feePayments.bulkAdd([
+   {id:"portal-payment-1",schoolId:"school-elite",paymentNo:"PAY-1",studentId:"school-elite-student-1",amountPaisa:125000,method:"cash",collectorId:"demo-user-accountant",idempotencyKey:"portal-pay-1",createdAt:stamp,updatedAt:stamp,createdBy:"demo-user-accountant"},
+   {id:"portal-payment-2",schoolId:"school-elite",paymentNo:"PAY-2",studentId:"school-elite-student-2",amountPaisa:90000,method:"bank_transfer",collectorId:"demo-user-accountant",idempotencyKey:"portal-pay-2",createdAt:stamp,updatedAt:stamp,createdBy:"demo-user-accountant"}
+  ]);
+  await db.feeReceipts.bulkAdd([
+   {id:"portal-receipt-1",schoolId:"school-elite",receiptNo:"RCPT-PORTAL-1",paymentId:"portal-payment-1",studentId:"school-elite-student-1",schoolName:"Elite Public School",schoolAddress:"Quetta",schoolPhone:"",schoolEmail:"",duplicatePrintCount:0,createdAt:stamp,updatedAt:stamp,createdBy:"demo-user-accountant"},
+   {id:"portal-receipt-2",schoolId:"school-elite",receiptNo:"RCPT-PORTAL-2",paymentId:"portal-payment-2",studentId:"school-elite-student-2",schoolName:"Elite Public School",schoolAddress:"Quetta",schoolPhone:"",schoolEmail:"",duplicatePrintCount:0,createdAt:stamp,updatedAt:stamp,createdBy:"demo-user-accountant"}
+  ]);
+  const parent=await getStudentPortalSnapshot("school-elite","demo-user-parent","parent");
+  const student=await getStudentPortalSnapshot("school-elite","demo-user-student","student");
+  expect(parent.receipts.map(x=>x.receipt.receiptNo)).toEqual(["RCPT-PORTAL-1"]);
+  expect(parent.receipts[0].payment.amountPaisa).toBe(125000);
+  expect(student.receipts.map(x=>x.receipt.receiptNo)).toEqual(["RCPT-PORTAL-1"]);
+ });
  it("rejects a leave request for a child not linked to the parent",async()=>{
   const result=await requestStudentLeave("school-elite","demo-user-parent","parent",{studentId:"school-elite-student-2",startDate:"2026-12-20",endDate:"2026-12-21",reason:"Family travel"});
   expect(result.ok).toBe(false);
