@@ -59,7 +59,8 @@
 
 ## Prompt 4 — Phase 1 (in progress)
 
-- [ ] 1A — Exams engine: term, schedule and mark-entry service work is being added on `prompt-4-phase-1`; CI verification is pending.
+- [ ] 1A — Exams engine: term/schedule/mark service exists; marks-entry UI, full workflow coverage and final verification remain.
+- [x] Fixed the initial exam test failure: date/time Zod patterns now match ISO date and 24-hour time values; follow-up CI run #272 is queued.
 - [ ] 1B — Results and publishing: NOT STARTED.
 - [ ] 1C — Events and calendar: NOT STARTED.
 - [ ] 1D — Parent and Student self-service: NOT STARTED.
