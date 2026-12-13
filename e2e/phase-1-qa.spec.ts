@@ -217,3 +217,14 @@ for (const role of ["Student","Parent"]) {
   }
  }
 }
+
+test("parent messaging is scoped and responsive on mobile and desktop",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await login(page,"Parent");await openPage(page,"Messages");
+ await expect(page.getByLabel("Linked child")).toBeVisible();await expect(page.getByLabel("Assigned teacher")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Send message"})).toBeDisabled();
+ await page.setViewportSize({width:1440,height:900});await expect(page.locator(".demo-nav").getByRole("button",{name:/Messages/i})).toBeVisible();
+});
+test("school admin sees flagged-message administration and messaging switch",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await login(page,"School Administrator");await openPage(page,"Messages");
+ await expect(page.getByLabel("Enable school messaging")).toBeVisible();await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
+});
