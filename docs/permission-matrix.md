@@ -33,3 +33,11 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 - Fee and finance records are returned only to Accountant and School Owner; Parent and Student receive only invoices, allocations and payment history for linked records. Other school roles receive empty finance datasets even if they can access other school modules.
 - Salary structures, advances, bonuses, payroll runs and all staff payslip data are returned only to HR Manager and School Owner. Teacher data is restricted to the linked staff record's payslips; other roles receive no payroll dataset.
 - Accountant can collect payments, request refunds and send in-app defaulter reminders. School Owner holds refund-issue and payment-reversal permissions. Online-recorded payments are manual ledger records only.
+
+## Prompt 4 Phase 1 additions
+
+- Parent messaging creation and reporting are available to the Parent role only. The messaging service verifies the child is linked to that parent, the child has an active school enrollment, and the target teacher has an active teaching assignment for that class/section/session.
+- Teacher replies are restricted to the teacher assigned to the conversation; parent replies are restricted to the parent participant.
+- School Owner, Principal and School Administrator can manage the school-level messaging switch and view flagged conversation threads. Other roles receive no flagged-thread results.
+- Messaging setting changes, conversation creation/replies and parent reports create school-scoped audit entries.
+- These are browser-demo checks only. Production must enforce participant identity, role permissions, tenant isolation and audit integrity on the server/database.
