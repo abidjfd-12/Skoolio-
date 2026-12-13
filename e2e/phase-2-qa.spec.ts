@@ -123,9 +123,13 @@ for (const school of schools) {
         page.on("console", msg => { if (msg.type() === "error") consoleErrors.push(msg.text()); });
         page.on("pageerror", error => consoleErrors.push(error.message));
         await login(page, school, "Accountant");
-        await createAndCollectPayment(page);
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await setTheme(page, theme);
+        await openPage(page, "Fees");
+        await expect(page.getByRole("heading", { name: "Fee heads & structures" })).toBeVisible();
+        await assertViewport(page, viewport.width);
+        await scanAndCapture(page, info, school, viewport.name, theme, "fee-structures");
+        await createAndCollectPayment(page);
         await openPage(page, "Collect Fee");
         await page.getByRole("tab", { name: "Collect Fee" }).click();
         await expect(page.locator(".demo-receipt-preview")).toBeVisible();
