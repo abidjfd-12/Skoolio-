@@ -275,3 +275,29 @@ for(const viewport of viewports){for(const theme of themes){
  test(`Prompt 4 Batch 2 Platform / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await platformLogin(page);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();await expect(page.getByRole("heading",{name:"Platform schools & plans"})).toBeVisible();await expect(page.getByText("No active owner-approved grant")).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
 }}
 test("owner must approve time-limited read-only platform support access",async({page})=>{await platformLogin(page);await page.getByLabel("Support purpose").fill("Investigate a demo issue reported by this school owner.");await page.getByLabel("Requested duration").selectOption("15");await page.getByRole("button",{name:"Request read-only access"}).click();await expect(page.locator(".demo-notice")).toContainText("request sent");await page.locator(".demo-signout").click();await login(page,"School Owner");await openPage(page,"Support Access");await expect(page.getByRole("button",{name:"Approve read-only"})).toBeVisible();await page.getByRole("button",{name:"Approve read-only"}).click();await expect(page.locator(".demo-notice")).toContainText("approved");});
+
+for(const role of ["School Owner","Principal","School Administrator","Accountant","Teacher","Parent","Student","Librarian","Transport Manager","HR Manager","Admission Officer"]){
+ for(const viewport of [{name:"mobile",width:390,height:844},{name:"desktop",width:1440,height:900}])for(const theme of themes){
+  test(`Prompt 4 full-role smoke + axe: ${role} / ${viewport.name} / ${theme}`,async({page})=>{
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,role);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   await expect(page.getByRole("heading",{name:"Overview",exact:true})).toBeVisible();await expect(page.locator(".demo-banner")).toContainText("Demo mode");
+   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical").map(v=>v.id)).toEqual([]);
+   const dims=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth}));expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth+1);
+  });
+ }
+}
+for(const viewport of [{name:"mobile",width:390,height:844},{name:"desktop",width:1440,height:900}])for(const theme of themes){
+ test(`Prompt 4 full-role smoke + axe: Platform Super Admin / ${viewport.name} / ${theme}`,async({page})=>{
+  await page.setViewportSize({width:viewport.width,height:viewport.height});await platformLogin(page);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+  await expect(page.getByRole("heading",{name:"Platform schools & plans"})).toBeVisible();await expect(page.getByText("No active owner-approved grant")).toBeVisible();
+  const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical").map(v=>v.id)).toEqual([]);
+ });
+}
+test("plan gating removes disabled module navigation and suspension shows only status",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await platformLogin(page);
+ await page.getByLabel("Plan for Elite Public School, Quetta").selectOption("starter");
+ await page.locator(".demo-list-row").filter({hasText:"Elite Public School, Quetta"}).getByRole("button",{name:"Suspend"}).click();
+ await page.locator(".demo-signout").click();await login(page,"School Owner");
+ await expect(page.getByRole("heading",{name:"School workspace suspended"})).toBeVisible();
+ await expect(page.locator(".demo-nav")).toHaveCount(0);
+});
