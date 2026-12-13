@@ -104,12 +104,13 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 
 ## Prompt 3 — Phase 2 automated QA
 
-The Phase 2 finance/payroll implementation is already merged to `main` in PR #3. PR #6 adds browser-level verification without replacing that implementation and is now merged to `main`.
+The Phase 2 finance/payroll implementation was merged to `main` in PR #3. Its initial automated QA was merged in PR #6. PR #7 adds the remaining responsive fee/payroll coverage and the mobile payroll-tab fix.
 
-- **2A — Ledger + collection:** 16 Playwright cases cover partial collection, receipt preview and payment history for Elite Public School and Al-Noor Academy across 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes.
-- **2B — Receipts + refunds:** both schools exercise receipt PDF download, refund request by Accountant and separate approval by School Owner.
-- **2C — Defaulters + reports:** both schools exercise overdue defaulter views, in-app reminders and finance CSV export.
-- **2D — Payroll core:** both schools exercise HR preparation, separate School Owner approval, payment reference and locked paid run.
-- **2E — Payslips:** both schools verify the Teacher portal's own payslip view and PDF download.
-- GitHub Actions run #257 passed **37 Playwright E2E tests**, **79 unit tests**, type-check, lint and production build. [Phase 2 Playwright report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
-- Automated browser checks use emulated Chromium viewports; no physical phone or tablet testing is claimed. PR #6 is merged to `main`.
+- **2A — Ledger + collection:** Fee heads/structures, partial collection, receipt preview/PDF and payment history are checked for Elite Public School and Al-Noor Academy at 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes.
+- **2B — Receipts + refunds:** Both schools exercise receipt PDF download, Accountant refund request and separate School Owner approval. Unit tests enforce refund caps and requester/approver separation.
+- **2C — Defaulters + reports + dashboard:** Both schools exercise overdue defaulter views, deduplicated in-app reminders and finance CSV export. Dashboard collection/outstanding KPIs and parent linked-child fee statement isolation are covered.
+- **2D — Payroll core:** Both schools exercise HR preparation, separate School Owner approval, payment reference and paid-run locking. Payroll Runs and Payroll Review screens are checked for overflow and serious/critical axe violations at 390px and 1440px in light and dark themes.
+- **2E — Payslips:** Both schools verify teacher-only payslip scope and PDF download. My Payslips is checked for overflow and serious/critical axe violations at 390px and 1440px in light and dark themes.
+- Finance unit tests cover idempotent double submission, deterministic randomized partial payments with a refund and reversal, ledger reconciliation, immutable entries, refund limits and approver separation, parent fee scope and school isolation.
+- **GitHub Actions run #270 passed:** 53 Playwright E2E tests, 80 unit tests, type-check, lint and production build. [Run #270 and Playwright artifact](https://github.com/abidjfd-12/Skoolio-/actions/runs/49072869438).
+- Certification: **verified by automated tests in CI (emulated browsers, not a physical device)**. No physical phone or tablet testing is claimed.
