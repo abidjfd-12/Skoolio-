@@ -69,6 +69,8 @@ async function scanAndCapture(page: Page, info: TestInfo, school: string, viewpo
 
 async function createAndCollectPayment(page: Page) {
   await openPage(page, "Fees");
+  // Seeded students are enrolled in Class 1; Nursery is the first class in the selector but has no demo enrollments.
+  await page.getByLabel("Class").first().selectOption({ label: "Class 1" });
   await page.getByLabel("Amount (PKR)", { exact: true }).fill("25000");
   await page.getByRole("button", { name: "Save fee structure" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Fee structure saved");
