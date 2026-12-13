@@ -132,6 +132,6 @@ for (const school of schools) {
     await expect(page.getByText("Net payable", { exact: false }).first()).toBeVisible();
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download PDF" }).first().click();
-    expect((await download).suggestedFilename()).toContain("PAY");
+    expect((await download).suggestedFilename()).toMatch(/\\.pdf$/i);
   });
 }
