@@ -218,11 +218,23 @@ for (const role of ["Student","Parent"]) {
  }
 }
 
-test("parent messaging is scoped and responsive on mobile and desktop",async({page})=>{
+test("parent message, report action and admin flagged review work on mobile and desktop",async({page})=>{
  await page.setViewportSize({width:390,height:844});await login(page,"Parent");await openPage(page,"Messages");
  await expect(page.getByLabel("Linked child")).toBeVisible();await expect(page.getByLabel("Assigned teacher")).toBeVisible();
- await expect(page.getByRole("button",{name:"Send message"})).toBeDisabled();
+ const subject="QA parent message "+Date.now();
+ await page.getByLabel("Linked child").selectOption({index:1});
+ await page.getByLabel("Assigned teacher").selectOption({index:1});
+ await page.getByLabel("Subject").fill(subject);await page.getByLabel("Message").fill("Please share the homework update.");
+ await page.getByRole("button",{name:"Send message"}).click();
+ await expect(page.locator(".demo-notice")).toContainText("Message sent");
+ const thread=page.locator(".demo-message-thread").filter({hasText:subject});await expect(thread).toBeVisible();
+ await page.getByLabel("Report reason").fill("Please review this parent-teacher conversation.");
+ await page.getByRole("button",{name:"Report message"}).click();
+ await expect(page.locator(".demo-notice")).toContainText("reported");
  await page.setViewportSize({width:1440,height:900});await expect(page.locator(".demo-nav").getByRole("button",{name:/Messages/i})).toBeVisible();
+ await page.locator(".demo-signout").click();await login(page,"School Administrator");await openPage(page,"Messages");
+ await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
+ await expect(page.getByText(subject,{exact:true})).toBeVisible();
 });
 test("school admin sees flagged-message administration and messaging switch",async({page})=>{
  await page.setViewportSize({width:1440,height:900});await login(page,"School Administrator");await openPage(page,"Messages");
