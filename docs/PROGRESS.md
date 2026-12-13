@@ -48,10 +48,10 @@
 
 - [x] 2A — Ledger + collection: partial collection, receipt preview and payment history for Elite Public School and Al-Noor Academy across 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes (16 cases).
 - [x] 2B — Receipts + refunds: receipt PDF download, Accountant refund request and separate School Owner approval in both schools.
-- [x] 2C — Defaulters + reports: overdue defaulter views, in-app reminders and finance CSV export in both schools.
+- [x] 2C — Defaulters + reports + dashboard wiring: overdue defaulter views, deduplicated in-app reminders, finance CSV exports, dashboard collection/outstanding KPI wiring, and explicit parent linked-child fee statement isolation across schools.
 - [x] 2D — Payroll core: HR payroll preparation, separate School Owner approval, payment reference and paid-run locking in both schools.
 - [x] 2E — Payslips + wrap-up: Teacher portal own-payslip scope and PDF download in both schools.
 - [x] Responsive overflow and axe accessibility checks are included in the browser matrix.
-- [x] CI run #247: 37 Playwright E2E tests passed; 79 unit tests passed; type-check, lint and production build passed. Added deterministic randomized partial-payment, refund and reversal reconciliation coverage; payment and reversal ledger signs are normalized when independently summing balances.
+- [x] CI run #261: 37 Playwright E2E tests passed; 80 unit tests passed; type-check, lint and production build passed. Includes dashboard summary visibility and parent fee scoping regression tests. [Run #261](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071818050).
 - [x] Final QA PR opened: #6 (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
 - Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
