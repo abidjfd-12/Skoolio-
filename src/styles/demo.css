@@ -41,3 +41,9 @@
   .demo-app input:not([type=checkbox]):not([type=radio]),.demo-app select,.demo-app textarea{min-height:44px}
   .demo-app .demo-icon-button{width:44px;height:44px}
 }
+
+/* Payroll navigation must wrap instead of forcing a wide horizontal tab strip on phones. */
+@media(max-width:760px){
+  .demo-payroll .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;min-width:0}
+  .demo-payroll .tab{width:100%;min-width:0;padding:10px 6px;font-size:11px;white-space:normal}
+}
