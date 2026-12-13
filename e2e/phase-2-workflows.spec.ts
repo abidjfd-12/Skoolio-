@@ -95,6 +95,8 @@ for (const school of schools) {
     page.setDefaultTimeout(10_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, school, "Accountant");
+    await expect(page.getByText("Fee Collected Today", { exact: true })).toBeVisible();
+    await expect(page.getByText("Outstanding Dues", { exact: true })).toBeVisible();
     await createCollectedPayment(page);
     await openPage(page, "Finance Reports");
     await page.getByRole("tab", { name: "Defaulters" }).click();
