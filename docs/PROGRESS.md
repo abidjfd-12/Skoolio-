@@ -59,13 +59,10 @@
 
 ## Prompt 4 — Phase 1 (in progress)
 
-- [ ] 1A — Exams engine: term/schedule service and responsive marks-entry grid added; teacher-linked assignment filtering, absent/exempt flags, 0..maximum validation, draft save, submit lock and reasoned audited correction workflow are wired. Exact-commit CI verification pending.
-- [x] Fixed the initial exam test failure: date/time Zod patterns now match ISO date and 24-hour time values; follow-up CI run #272 is queued.
-- [ ] 1B — Results: aggregate totals, percentage, grading-band grade, GPA mapping, pass/fail, competition ranks with ties, CSV export, print view and permission-gated publish/unpublish with audit trail added. Student/Parent visibility and report-card PDF remain incomplete; CI pending.
-- [ ] 1C — Calendar: school events/holidays, audience filtering, in-app idempotent reminders and cancellation added; holiday dates now block attendance. PTM booking, exam-date auto-feed and timetable holiday exceptions remain; CI pending.
-- [ ] 1D — Parent and Student self-service: NOT STARTED.
-- [ ] 1E — Phase 1 browser QA: NOT STARTED.
-
-- [x] Checkpoint commits created individually for 1A UI (`2463584`), 1B results (`68171ef`) and 1C calendar (`8d5cdf6`).
-- [x] CI failures #276/#277 traced to TypeScript errors in new UI; targeted type fixes committed as `4c8f6be`.
-- [ ] CI run #279 for exact latest code commit `4c8f6be` is queued: https://github.com/abidjfd-12/Skoolio-/actions/runs/49073621663.
+- [ ] 1A — Exams engine: exam terms/schedules and responsive marks-entry UI exist; teacher assignment checks, absent/exempt, maximum-mark validation, draft/submit lock and audited correction exist. CI and additional edge-case coverage remain unverified.
+- [ ] 1B — Results: totals, percentage, grade/GPA, pass/fail and tied ranks plus publish/unpublish exist. Parent/student published-only visibility and downloadable report-card PDF remain incomplete.
+- [ ] 1C — Calendar: events/holidays, audience filtering, reminders and attendance holiday blocking exist. PTM booking, exam-date auto-feed, timetable holiday exceptions and full tests remain incomplete.
+- [x] 1D — Parent & Student self-service: linked-child/self-scoped dashboard service, published-only results, linked fee invoices, attendance, homework/materials, timetable, and leave request/approval flow added. Messaging is not implemented.
+- [ ] 1E — Phase 1 browser QA: responsive/theme/axe matrix and required smoke scenarios still being added and are not CI-verified.
+- [x] 1D checkpoint committed individually.
+- [ ] Final CI verification pending. No green status is claimed before the exact final commit passes.

@@ -22,6 +22,7 @@ import { PayrollPage } from "@/app/PayrollPage";
 import { ExamsPage } from "@/app/ExamsPage";
 import { ResultsPage } from "@/app/ResultsPage";
 import { CalendarPage } from "@/app/CalendarPage";
+import { StudentPortalPage } from "@/app/StudentPortalPage";
 import { BarChart,DonutChart } from "@/components/charts";
 import { calculateInvoiceBalance } from "@/shared/finance";
 import { buildFinanceReport } from "@/shared/finance-reports";
@@ -66,6 +67,7 @@ function DemoExperience(){
  {page==="Sessions & Classes"&&data&&<AcademicPage data={data} canEdit={can("academics.create")} canClose={can("academics.edit")} onSession={async value=>{const result=await mutations.addSession.mutateAsync(value);setNotice(result.ok?"Academic session created.":result.error.message);}} onClass={async value=>{const result=await mutations.addClass.mutateAsync(value);setNotice(result.ok?"Class created.":result.error.message);}} onSubject={async value=>{const result=await mutations.addSubject.mutateAsync(value);setNotice(result.ok?"Subject created.":result.error.message);}} onClose={async id=>{const result=await mutations.closeSession.mutateAsync(id);setNotice(result.ok?"Session closed and locked.":result.error.message);}} onActivate={async id=>{const result=await mutations.activateSession.mutateAsync(id);setNotice(result.ok?"Academic session activated.":result.error.message);}} onSection={async value=>{const result=await mutations.addSection.mutateAsync(value);setNotice(result.ok?"Section created.":result.error.message);}}/>}
  {page==="Timetable"&&data&&<RequirePermission role={role} permission="timetable.view"><TimetablePage data={data as never} mutations={mutations as never} role={role} onNotice={setNotice}/></RequirePermission>}
  {page==="Calendar"&&data&&<RequirePermission role={role} permission="events.view"><CalendarPage schoolId={schoolId} actorId={session.userId} role={role} onNotice={setNotice}/></RequirePermission>}
+ {page==="My Portal"&&data&&<RequirePermission role={role} permission="portals.view"><StudentPortalPage schoolId={schoolId} userId={session.userId} role={role} onNotice={setNotice}/></RequirePermission>}
  {page==="Results"&&data&&<RequirePermission role={role} permission="exams.view"><ResultsPage schoolId={schoolId} actorId={session.userId} role={role} settings={data.settings} onNotice={setNotice}/></RequirePermission>}
  {page==="Examinations"&&data&&<RequirePermission role={role} permission="exams.view"><ExamsPage schoolId={schoolId} actorId={session.userId} role={role} settings={data.settings} onNotice={setNotice}/></RequirePermission>}
  {page==="Homework"&&data&&<RequirePermission role={role} permission="homework.view"><HomeworkPage data={data as never} mutations={mutations as never} role={role} onNotice={setNotice}/></RequirePermission>}
