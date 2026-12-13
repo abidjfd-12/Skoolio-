@@ -59,9 +59,13 @@
 
 ## Prompt 4 — Phase 1 (in progress)
 
-- [x] 1A — Exams engine: term/schedule service and responsive marks-entry grid added; teacher subject filters, absent/exempt flags, 0..maximum validation, draft save, submit lock and reasoned audited correction workflow are wired. CI verification remains pending.
+- [ ] 1A — Exams engine: term/schedule service and responsive marks-entry grid added; teacher-linked assignment filtering, absent/exempt flags, 0..maximum validation, draft save, submit lock and reasoned audited correction workflow are wired. Exact-commit CI verification pending.
 - [x] Fixed the initial exam test failure: date/time Zod patterns now match ISO date and 24-hour time values; follow-up CI run #272 is queued.
-- [x] 1B — Results: aggregate totals, percentage, grading-band grade, GPA mapping, pass/fail, competition ranks with ties, CSV export, print view and permission-gated publish/unpublish with audit trail added. Student/Parent visibility still requires linked-scope integration and CI verification.
-- [x] 1C — Calendar: school events/holidays, audience filtering, in-app idempotent reminders and cancellation added; holiday dates now block attendance. PTM booking, exam-date auto-feed, and timetable holiday exceptions remain; CI verification pending.
+- [ ] 1B — Results: aggregate totals, percentage, grading-band grade, GPA mapping, pass/fail, competition ranks with ties, CSV export, print view and permission-gated publish/unpublish with audit trail added. Student/Parent visibility and report-card PDF remain incomplete; CI pending.
+- [ ] 1C — Calendar: school events/holidays, audience filtering, in-app idempotent reminders and cancellation added; holiday dates now block attendance. PTM booking, exam-date auto-feed and timetable holiday exceptions remain; CI pending.
 - [ ] 1D — Parent and Student self-service: NOT STARTED.
 - [ ] 1E — Phase 1 browser QA: NOT STARTED.
+
+- [x] Checkpoint commits created individually for 1A UI (`2463584`), 1B results (`68171ef`) and 1C calendar (`8d5cdf6`).
+- [x] CI failures #276/#277 traced to TypeScript errors in new UI; targeted type fixes committed as `4c8f6be`.
+- [ ] CI run #279 for exact latest code commit `4c8f6be` is queued: https://github.com/abidjfd-12/Skoolio-/actions/runs/49073621663.
