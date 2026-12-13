@@ -39,11 +39,29 @@ async function setTheme(page: Page, theme: "light" | "dark") {
 }
 
 async function assertViewport(page: Page, width: number) {
-  const dimensions = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(dimensions.scrollWidth, "no horizontal page overflow").toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  const dimensions = await page.evaluate(() => {
+    const offenders = [...document.querySelectorAll("body *")].map(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName.toLowerCase(),
+        className: typeof element.className === "string" ? element.className : "",
+        id: element.id,
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: (element as HTMLElement).scrollWidth,
+        clientWidth: (element as HTMLElement).clientWidth,
+        text: (element.textContent ?? "").trim().slice(0, 60),
+      };
+    }).filter(element => element.right > window.innerWidth + 1 || element.left < -1)
+      .sort((a, b) => b.right - a.right).slice(0, 12);
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      offenders,
+    };
+  });
+  expect(dimensions.scrollWidth, JSON.stringify(dimensions.offenders)).toBeLessThanOrEqual(dimensions.clientWidth + 1);
   if (width <= 760) {
     await expect(page.locator(".demo-nav")).toBeHidden();
     const tabs = page.locator(".demo-mobile-tabs");
