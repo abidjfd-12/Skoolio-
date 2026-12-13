@@ -40,7 +40,7 @@ export async function listMessageThreads(schoolId:string,actorId:string,role:Dem
 }
 export async function listFlaggedMessageThreads(schoolId:string,role:DemoRole){
  if(!adminRoles.includes(role))return [];
- return db.messageThreads.where("[schoolId+flagged]").equals([schoolId,1]).toArray();
+ return db.messageThreads.where("schoolId").equals(schoolId).filter(thread=>thread.flagged).toArray();
 }
 export async function setSchoolMessagingEnabled(schoolId:string,actorId:string,role:DemoRole,enabled:boolean){
  if(!adminRoles.includes(role))return{ok:false as const,error:{code:"FORBIDDEN",message:"Only school leadership can change messaging settings."}};
