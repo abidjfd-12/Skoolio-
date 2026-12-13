@@ -9,7 +9,7 @@ Multi-tenant school ERP for schools, academies and learning centres. Launch defa
 - Prompt 2 / Phase 2: completed — staff directory, teaching assignments, student applications/admissions/promotions, daily attendance, role-based portal screens and linked parent/student data views.
 - Prompt 3 / Phase 1: completed — school-scoped timetable and conflict checks, homework/submissions/grading, fee heads/structures, idempotent invoices, concessions/waiver approvals, late-fee preview/run, student/parent fee views and lazy-loaded invoice PDFs. GitHub Actions CI is green for the phase branch.
 - This stage uses IndexedDB in the current browser only. It does not connect to Supabase, email, SMS, payments or any external service. It is not production authentication or security.
-- Prompts 5–8 are planned to replace the repository layer with real backend code and server/RLS enforcement. Do not treat demo permissions as a security boundary.
+- A future production-backend delivery will replace the local repository layer with server-side authentication, authorization and database RLS. Do not treat demo permissions as a security boundary.
 
 ## Stack
 React 18, Vite, strict TypeScript, Tailwind CSS, React Router, TanStack Query, Zustand, React Hook Form, Zod, Dexie/IndexedDB, Recharts, lucide-react, Framer Motion, i18next and Vitest.
