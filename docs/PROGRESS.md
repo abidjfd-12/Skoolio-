@@ -57,12 +57,20 @@
 - [x] Final QA PR #6 merged into `main` (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
 - Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
 
-## Prompt 4 — Phase 1 (in progress)
+## Prompt 4 — Phase 1 (PARTIAL)
 
-- [x] 1A — Exams engine: term/schedule UI, responsive marks grid, assigned-teacher checks, absent/exempt validation, draft/submit locking and reasoned audited corrections; service tests cover unassigned-teacher denial and correction audit.
-- [ ] 1B — Results: totals, percentage, grade/GPA, pass/fail, tied ranks, CSV/print and per-student PDF report cards implemented; publish/unpublish is permission-gated and requires marks for every enrolled student. Parent/student published-only visibility is enforced. CI pending.
-- [ ] 1C — Calendar: events/holidays, audience filtering, idempotent reminders, attendance holiday blocking, and scheduled exam dates auto-feed into calendar. PTM slot booking and timetable holiday exceptions remain incomplete; tests added for reminders and holiday attendance.
-- [x] 1D — Parent & Student self-service: linked-child/self-scoped dashboard service, published-only results, linked fee invoices, attendance, homework/materials, timetable, and leave request/approval flow added. School leadership can approve/reject leave; approval updates attendance and writes an audit record. Messaging is not implemented.
-- [x] 1E — Added parent/student portal viewport/theme/axe browser matrix plus unit tests for linked-child scope, unpublished results, leave attendance/audit, unassigned teacher, grade/rank calculations, event reminder dedupe and holiday attendance. CI verification pending.
-- [x] 1D checkpoint commit: `a5becc8` (self-service and scoped leave workflow).
-- [ ] CI #281 (1A–1C baseline) and #288 (1D) failed; logs identified an unused event-cancel actor parameter and 1D Input/variant/import typing errors. Targeted fixes are committed in the follow-up verification commit; final CI remains pending.
+Implementation branch: `prompt-4-phase-1`
+
+- [x] 1A core exams and marks entry: term and schedule forms, marks grid, absent/exempt validation, teacher assignment check, draft/submit lock and reasoned correction audit. Automated regression tests now cover assigned/unassigned teacher, lock and correction.
+- [ ] 1A remaining: exam room selection is stored as an optional field but not yet exposed in the schedule UI; final per-subject schedule/roster edge cases need expansion.
+- [x] 1B core results: calculation helpers cover total, percentage, grade, GPA lookup, pass/fail and tied competition ranks; publication is permission-gated and requires marks for every active enrollee; linked portal exposes published results only; CSV, print and per-student PDF report card exist.
+- [ ] 1B remaining: term-wide cumulative results/performance history and a school-settings editor for the GPA scale are not complete.
+- [x] 1C core calendar: event create/cancel, audience filtering, idempotent in-app reminders, holiday attendance block and scheduled-exam calendar feed. Tests cover reminder deduplication and holiday attendance rejection.
+- [ ] 1C remaining: parent-teacher meeting appointment-slot booking and timetable holiday exceptions are not complete. Calendar is an upcoming-event agenda list, including on mobile.
+- [x] 1D core parent/student self-service: service-level self/linked-child scoping for fee invoices, published results, attendance, homework/materials, timetable and leave requests; leadership leave approvals update attendance and create an audit event. Tests cover cross-school scope and leave approval.
+- [ ] 1D remaining: parent-to-linked-child-teacher messaging, school-level messaging disable and admin flagged-thread view are not implemented.
+- [x] 1E automated QA: 90 unit tests and 53 Playwright E2E tests passed in run #299. The browser suite includes the 360×740, 390×844, 820×1180 and 1440×900 viewports, light/dark portal checks, axe serious/critical checks and workflow coverage. Type-check, lint and production build passed.
+- [ ] Follow-up documentation commit CI pending. No green status is claimed for that documentation commit until its own workflow completes.
+- Implementation commits: 1D `a5becc8`; 1E `0c818ab`; targeted CI/type/test fixes through `70c2e6b`.
+- Certification wording: **verified by automated tests in CI (emulated browsers, not a physical device)**.
+

@@ -114,5 +114,15 @@ The Phase 2 finance/payroll implementation is already merged to `main` in PR #3.
 - GitHub Actions run #257 passed **37 Playwright E2E tests**, **79 unit tests**, type-check, lint and production build. [Phase 2 Playwright report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
 - Automated browser checks use emulated Chromium viewports; no physical phone or tablet testing is claimed. PR #6 is merged to `main`.
 
-## Prompt 4 — Phase 1 (in progress)
-- Exams engine implementation is underway on `prompt-4-phase-1`. This remains a browser-only demo; no external service is connected.
+## Prompt 4 — Phase 1 (implementation and QA)
+
+Branch: `prompt-4-phase-1` · Final implementation commit: `70c2e6b`
+
+- **1A Exams:** exam terms/schedules, responsive marks entry, absent/exempt states, assigned-teacher checks, draft/submit locking, and audited corrections.
+- **1B Results:** result calculations, tied ranks, publish/unpublish gate, CSV/print output and per-student PDF report cards. Term-wide history/performance aggregation and configurable GPA scale remain incomplete.
+- **1C Calendar:** events, audience visibility, idempotent reminders, holiday attendance blocking and scheduled-exam calendar feed. PTM appointment-slot booking and timetable holiday exceptions remain incomplete.
+- **1D Parent/Student:** school- and linked-child-scoped self-service for fees, published results, attendance, homework/materials, timetable and leave requests. School leadership approval updates attendance and audit log. Parent-teacher messaging and flagged-thread administration remain incomplete.
+- **1E QA:** CI run [#299](https://github.com/abidjfd-12/Skoolio-/actions/runs/49075027940) passed **90 unit tests** and **53 Playwright E2E tests**, including the four viewport sizes (360×740, 390×844, 820×1180, 1440×900), light/dark portal checks and axe serious/critical violation checks. Type-check, lint and production build passed. Browser QA uses emulated Chromium; no physical-device testing is claimed.
+- This is still the local browser demo. No real messaging, email, SMS, WhatsApp, payment gateway or external backend is connected. Those integrations remain disabled/not configured.
+
+**Phase 1 status: PARTIAL.** See `docs/PROGRESS.md` for the exact remaining scope.
