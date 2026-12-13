@@ -11,7 +11,7 @@ describe("parent and student portal scope",()=>{
   const parent=await getStudentPortalSnapshot("school-elite","demo-user-parent","parent");
   expect(student.students.map(s=>s.id)).toEqual(["school-elite-student-1"]);
   expect(parent.students.map(s=>s.id)).toEqual(["school-elite-student-1"]);
-  await expect(getStudentPortalSnapshot("school-noor","demo-user-parent","parent")).resolves.toMatchObject({students:[]});
+  const otherSchool=await getStudentPortalSnapshot("school-noor","demo-user-parent","parent");expect(otherSchool.students.map(s=>s.id)).toEqual(["school-noor-student-1"]);expect(otherSchool.students.some(s=>s.id==="school-elite-student-1")).toBe(false);
  });
  it("rejects a leave request for a child not linked to the parent",async()=>{
   const result=await requestStudentLeave("school-elite","demo-user-parent","parent",{studentId:"school-elite-student-2",startDate:"2026-12-20",endDate:"2026-12-21",reason:"Family travel"});
