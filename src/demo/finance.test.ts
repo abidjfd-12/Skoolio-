@@ -88,7 +88,7 @@ describe("ledger reconciliation under mixed payment activity",()=>{
    seed=(seed*48271)%2147483647;
    amounts.push(50000+(seed%100000));
   }
-  const payments=[];
+  const payments:{id:string;amountPaisa:number}[]=[];
   for(let index=0;index<amounts.length;index++){
    const result=await pay(invoice.id,invoice.studentId,amounts[index],`random-ledger-key-${String(index).padStart(4,"0")}`);
    expect(result.ok).toBe(true);
