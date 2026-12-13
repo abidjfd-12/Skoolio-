@@ -81,7 +81,7 @@ async function createAndCollectPayment(page: Page) {
   await page.getByRole("button", { name: "Generate invoices" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
   await openPage(page, "Collect Fee");
-  const studentSelect = page.getByLabel("Student", { exact: true });
+  const studentSelect = page.locator(".demo-finance .demo-form-grid select").first();
   // The first active Class 1 student is seeded with an invoice in both demo schools.
   await studentSelect.selectOption({ index: 1 });
   const firstInvoice = page.locator(".demo-list .demo-finance-invoice input[type='checkbox']").first();
