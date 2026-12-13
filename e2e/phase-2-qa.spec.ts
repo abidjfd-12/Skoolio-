@@ -80,7 +80,7 @@ async function createAndCollectPayment(page: Page) {
   await page.getByLabel("Due date").fill(dueDate);
   await page.getByRole("button", { name: "Generate invoices" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
-  const invoiceStudent = (await page.locator(".demo-invoice-row").first().locator("strong").innerText()).split(" · ").slice(1).join(" · ").trim();
+  const invoiceStudent = (await page.locator(".demo-invoice-row").first().locator("strong").first().innerText()).split(" · ").slice(1).join(" · ").trim();
   expect(invoiceStudent).toBeTruthy();
   await openPage(page, "Collect Fee");
   const studentSelect = page.getByLabel("Student");
