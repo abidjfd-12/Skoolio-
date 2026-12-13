@@ -104,12 +104,12 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 
 ## Prompt 3 — Phase 2 automated QA
 
-The Phase 2 finance/payroll implementation is already merged to `main` in PR #3. The QA branch adds browser-level verification without replacing that implementation.
+The Phase 2 finance/payroll implementation is already merged to `main` in PR #3. PR #6 adds browser-level verification without replacing that implementation and is now merged to `main`.
 
 - **2A — Ledger + collection:** 16 Playwright cases cover partial collection, receipt preview and payment history for Elite Public School and Al-Noor Academy across 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes.
 - **2B — Receipts + refunds:** both schools exercise receipt PDF download, refund request by Accountant and separate approval by School Owner.
 - **2C — Defaulters + reports:** both schools exercise overdue defaulter views, in-app reminders and finance CSV export.
 - **2D — Payroll core:** both schools exercise HR preparation, separate School Owner approval, payment reference and locked paid run.
 - **2E — Payslips:** both schools verify the Teacher portal's own payslip view and PDF download.
-- GitHub Actions run #241 passed **37 Playwright E2E tests**, **78 unit tests**, type-check, lint and production build. [Playwright report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071049592/artifacts/16658550640).
-- Automated browser checks use emulated Chromium viewports; no physical phone or tablet testing is claimed. PR #6 contains the QA suite and is awaiting merge.
+- GitHub Actions run #257 passed **37 Playwright E2E tests**, **79 unit tests**, type-check, lint and production build. [Phase 2 Playwright report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
+- Automated browser checks use emulated Chromium viewports; no physical phone or tablet testing is claimed. PR #6 is merged to `main`.
