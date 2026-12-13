@@ -65,4 +65,4 @@
 - [x] 1D — Parent & Student self-service: linked-child/self-scoped dashboard service, published-only results, linked fee invoices, attendance, homework/materials, timetable, and leave request/approval flow added. School leadership can approve/reject leave; approval updates attendance and writes an audit record. Messaging is not implemented.
 - [x] 1E — Added parent/student portal viewport and theme browser matrix plus service-level scope, unpublished-result, leave-attendance/audit and unassigned-teacher regression tests. CI verification pending.
 - [x] 1D checkpoint commit: `a5becc8` (self-service and scoped leave workflow).
-- [ ] Final CI verification pending. No green status is claimed before the exact final commit passes.
+- [ ] CI #281 (1A–1C baseline) and #288 (1D) failed; logs identified an unused event-cancel actor parameter and 1D Input/variant/import typing errors. Targeted fixes are committed in the follow-up verification commit; final CI remains pending.
