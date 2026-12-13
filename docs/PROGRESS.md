@@ -56,3 +56,19 @@
 - [x] Phase 2 Playwright artifact: [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
 - [x] Final QA PR #6 merged into `main` (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
 - Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
+
+## Prompt 4 — Phase 1 (DONE)
+
+Implementation branch: prompt-4-phase-1 · delivery PR: #8
+
+- [x] 1A Exams: terms/types, class/subject/date/time/room schedules, maximum and passing marks, optional weightage, settings-based grading/GPA, assigned-teacher marks entry, absent/exempt validation, draft-to-submitted lock, reasoned correction permission and audit. Regression tests cover teacher assignment, lock and correction.
+- [x] 1B Results: subject/overall totals, percentages, grades, GPA, pass/fail, tied competition ranks, term-wide cumulative performance/history, configurable GPA scale, publish/unpublish permission, published-only family visibility, CSV export, printable marksheet and per-student PDF report cards.
+- [x] 1C Calendar: school events, audience filtering, holidays, sports/annual day/deadlines, scheduled exam feed, idempotent in-app reminders, holiday attendance blocking, linked-parent PTM booking and leadership decisions, plus school-scoped timetable holiday exceptions. Calendar event list is chronological and responsive; learner timetable uses an agenda view.
+- [x] 1D Parent/Student: linked-child/self-scoped fees and vouchers, payment receipts, published results, attendance, timetable, homework/materials and leave requests. Leadership approval updates attendance and audit history. Parent-to-teacher conversations validate the linked child's active enrollment and assigned teacher; parent report action flags the conversation; school leadership can toggle messaging; flagged threads are returned only to School Owner, Principal and School Administrator. Tests cover unrelated teacher denial, disabled school denial, admin-only flagged visibility and linked receipt privacy.
+- [x] 1E Automated QA: run [#357](https://github.com/abidjfd-12/Skoolio-/actions/runs/49078662871) is green on feature commit 7a0ff452a5b0a5965e50d203b7a079f3f12d4520: type-check, lint and production build passed; 21 test files / 98 unit tests passed; 55 Playwright E2E tests passed. Browser QA includes 360×740, 390×844, 820×1180 and 1440×900 viewports, light/dark themes, axe checks, parent message/report flow and admin flagged-thread review.
+- [x] Required earlier CI checkpoint [#318](https://github.com/abidjfd-12/Skoolio-/actions/runs/49076447044) passed on commit 59352fa: 20 test files / 94 unit tests and 53 Playwright E2E tests, plus type-check, lint and build.
+- [x] Messaging UI checkpoint [#350](https://github.com/abidjfd-12/Skoolio-/actions/runs/49078274322) passed on commit 2f85afb: 21 test files / 97 unit tests and 55 Playwright E2E tests.
+- [x] Receipt privacy checkpoint included in [#357](https://github.com/abidjfd-12/Skoolio-/actions/runs/49078662871): linked-parent/student receipt scope is covered by the 98-unit-test suite.
+- Certification: **verified by automated tests in CI (emulated browsers, not a physical device)**.
+- Scope note: this is still the local IndexedDB browser demo, not production authentication or server-side authorization. Real email, SMS, WhatsApp and payment gateways are not configured.
+

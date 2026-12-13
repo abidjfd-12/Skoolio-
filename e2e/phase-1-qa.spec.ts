@@ -30,7 +30,7 @@ async function openPage(page: Page, name: string) {
   } else {
     await desktopNav.getByRole("button", { name: new RegExp(name, "i") }).click();
   }
-  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name, exact: true }).first()).toBeVisible();
 }
 
 for (const viewport of viewports) {
@@ -196,4 +196,47 @@ test("accountant invoice generation does not duplicate invoices when repeated", 
   await page.getByRole("button", { name: "Generate invoices" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
   expect(await invoices.count()).toBe(afterFirst);
+});
+
+for (const role of ["Student","Parent"]) {
+ for (const viewport of viewports) {
+  for (const theme of themes) {
+   test(`Prompt 4 self-service portal: ${role} / ${viewport.name} / ${theme}`,async({page})=>{
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await login(page,role);
+    if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+    await openPage(page,"My Portal");
+    await expect(page.getByRole("heading",{name:role==="Parent"?"Muhammad Ibrahim":"Muhammad Ibrahim",exact:true})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Published examination results"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Fee vouchers & payment status"})).toBeVisible();
+    const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+    expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical").map(v=>v.id)).toEqual([]);
+    const dims=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth}));
+    expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth+1);
+   });
+  }
+ }
+}
+
+test("parent message, report action and admin flagged review work on mobile and desktop",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await login(page,"Parent");await openPage(page,"Messages");
+ await expect(page.getByLabel("Linked child")).toBeVisible();await expect(page.getByLabel("Assigned teacher")).toBeVisible();
+ const subject="QA parent message "+Date.now();
+ await page.getByLabel("Linked child").selectOption({index:1});
+ await page.getByLabel("Assigned teacher").selectOption({index:1});
+ await page.getByLabel("Subject").fill(subject);await page.getByLabel("Message").fill("Please share the homework update.");
+ await page.getByRole("button",{name:"Send message"}).click();
+ await expect(page.locator(".demo-notice")).toContainText("Message sent");
+ const thread=page.locator(".demo-message-thread").filter({hasText:subject});await expect(thread).toBeVisible();
+ await page.getByLabel("Report reason").fill("Please review this parent-teacher conversation.");
+ await page.getByRole("button",{name:"Report message"}).click();
+ await expect(page.locator(".demo-notice")).toContainText("reported");
+ await page.setViewportSize({width:1440,height:900});await expect(page.locator(".demo-nav").getByRole("button",{name:/Messages/i})).toBeVisible();
+ await page.locator(".demo-signout").click();await login(page,"School Administrator");await openPage(page,"Messages");
+ await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
+ await expect(page.getByText(subject,{exact:true}).first()).toBeVisible();
+});
+test("school admin sees flagged-message administration and messaging switch",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await login(page,"School Administrator");await openPage(page,"Messages");
+ await expect(page.getByLabel("Enable school messaging")).toBeVisible();await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
 });
