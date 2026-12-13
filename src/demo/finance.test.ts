@@ -76,3 +76,42 @@ describe("finance data role isolation",()=>{
  it("does not expose fee or finance records to teacher, HR Manager or principal",async()=>{for(const [userId,role] of [["demo-user-teacher","teacher"],["demo-user-hr_manager","hr_manager"],["demo-user-principal","principal"]] as const){const fees=await listFees("school-elite",userId,role);const finance=await listFinance("school-elite",userId,role);expect(fees.invoices).toHaveLength(0);expect(fees.structures).toHaveLength(0);expect(finance.payments).toHaveLength(0);expect(finance.ledger).toHaveLength(0);}});
  it("keeps full finance data limited to Accountant and School Owner",async()=>{const accountant=await listFinance("school-elite","demo-user-accountant","accountant");const owner=await listFinance("school-elite","demo-user-school_owner","school_owner");expect(accountant).toHaveProperty("payments");expect(owner).toHaveProperty("ledger");});
 });
+
+
+describe("ledger reconciliation under mixed payment activity",()=>{
+ it("reconciles deterministic randomized partial payments, one refund and one reversal",async()=>{
+  const invoice=await invoiceFor();
+  let seed=731;
+  const amounts:number[]=[];
+  for(let index=0;index<7;index++){
+   seed=(seed*48271)%2147483647;
+   amounts.push(50000+(seed%100000));
+  }
+  const payments=[];
+  for(let index=0;index<amounts.length;index++){
+   const result=await pay(invoice.id,invoice.studentId,amounts[index],`random-ledger-key-${String(index).padStart(4,"0")}`);
+   expect(result.ok).toBe(true);
+   if(!result.ok)return;
+   payments.push(result.data.payment);
+  }
+  const refundAmount=Math.min(25000,Math.floor(payments[0].amountPaisa/2));
+  const request=await requestFeeRefund("school-elite","demo-user-accountant","accountant",{
+   invoiceId:invoice.id,paymentId:payments[0].id,amountPaisa:refundAmount,reason:"Deterministic ledger reconciliation"
+  });
+  expect(request.ok).toBe(true);
+  if(!request.ok)return;
+  const refund=await approveFeeRefund("school-elite","demo-user-school_owner","school_owner",request.data.id,true);
+  expect(refund.ok).toBe(true);
+  const reversed=await reverseFeePayment("school-elite","demo-user-school_owner","school_owner",payments[payments.length-1].id,"Ledger reconciliation reversal");
+  expect(reversed.ok).toBe(true);
+  const entries=await db.financeLedger.where("invoiceId").equals(invoice.id).toArray();
+  const paidPaisa=entries.filter(x=>x.kind==="payment").reduce((sum,x)=>sum+x.amountPaisa,0);
+  const reversedPaisa=entries.filter(x=>x.kind==="payment_reversal").reduce((sum,x)=>sum+x.amountPaisa,0);
+  const refundedPaisa=entries.filter(x=>x.kind==="refund").reduce((sum,x)=>sum+x.amountPaisa,0);
+  const balance=await getInvoiceBalance("school-elite",invoice);
+  expect(balance.paidPaisa).toBe(paidPaisa-reversedPaisa);
+  expect(balance.refundedPaisa).toBe(refundedPaisa);
+  expect(balance.balancePaisa).toBe(balance.billedPaisa-paidPaisa+reversedPaisa+refundedPaisa);
+  expect(balance.balancePaisa).toBe(2500000-amounts.reduce((sum,x)=>sum+x,0)+amounts[amounts.length-1]+refundAmount);
+ });
+});
