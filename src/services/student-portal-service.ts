@@ -24,7 +24,7 @@ export async function getStudentPortalSnapshot(schoolId:string,userId:string,rol
  db.studentLeaves.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray()
  ]);
  const classesFor=new Set(enrollments.map(e=>e.classId)),sectionsFor=new Set(enrollments.map(e=>e.sectionId)),sessionsFor=new Set(enrollments.map(e=>e.sessionId)),published=new Set(exams.map(e=>e.id));
- const receipts=allReceipts.map(receipt=>({receipt,payment:allPayments.find(payment=>payment.id===receipt.paymentId)})).filter(row=>!!row.payment);
+ const receipts=allReceipts.flatMap(receipt=>{const payment=allPayments.find(row=>row.id===receipt.paymentId);return payment?[{receipt,payment}]:[];});
  return {students,enrollments,attendance,invoices,receipts,exams,marks:allMarks.filter(m=>published.has(m.examId)),assignments:allAssignments.filter(a=>classesFor.has(a.classId)&&sectionsFor.has(a.sectionId)&&sessionsFor.has(a.sessionId)),submissions,materials:allMaterials.filter(m=>classesFor.has(m.classId)&&sectionsFor.has(m.sectionId)),slots:allSlots.filter(s=>classesFor.has(s.classId)&&sectionsFor.has(s.sectionId)&&sessionsFor.has(s.sessionId)),subjects,classes,sections,leaves};
 }
 export async function requestStudentLeave(schoolId:string,userId:string,role:DemoRole,input:unknown){
