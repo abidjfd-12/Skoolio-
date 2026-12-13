@@ -114,15 +114,17 @@ The Phase 2 finance/payroll implementation is already merged to `main` in PR #3.
 - GitHub Actions run #257 passed **37 Playwright E2E tests**, **79 unit tests**, type-check, lint and production build. [Phase 2 Playwright report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
 - Automated browser checks use emulated Chromium viewports; no physical phone or tablet testing is claimed. PR #6 is merged to `main`.
 
-## Prompt 4 — Phase 1 (implementation and QA)
+## Prompt 4 — Phase 1 (completed)
 
-Branch: `prompt-4-phase-1` · Final implementation commit: `70c2e6b`
+Implementation branch: prompt-4-phase-1 · PR #8
 
-- **1A Exams:** exam terms/schedules, responsive marks entry, absent/exempt states, assigned-teacher checks, draft/submit locking, and audited corrections.
-- **1B Results:** result calculations, tied ranks, publish/unpublish gate, CSV/print output and per-student PDF report cards. Term-wide history/performance aggregation and configurable GPA scale remain incomplete.
-- **1C Calendar:** events, audience visibility, idempotent reminders, holiday attendance blocking and scheduled-exam calendar feed. PTM appointment-slot booking and timetable holiday exceptions remain incomplete.
-- **1D Parent/Student:** school- and linked-child-scoped self-service for fees, published results, attendance, homework/materials, timetable and leave requests. School leadership approval updates attendance and audit log. Parent-teacher messaging and flagged-thread administration remain incomplete.
-- **1E QA:** CI run [#299](https://github.com/abidjfd-12/Skoolio-/actions/runs/49075027940) passed **90 unit tests** and **53 Playwright E2E tests**, including the four viewport sizes (360×740, 390×844, 820×1180, 1440×900), light/dark portal checks and axe serious/critical violation checks. Type-check, lint and production build passed. Browser QA uses emulated Chromium; no physical-device testing is claimed.
-- This is still the local browser demo. No real messaging, email, SMS, WhatsApp, payment gateway or external backend is connected. Those integrations remain disabled/not configured.
+- **1A Exams:** exam terms and types, class/subject/date/time/room schedules, max/pass marks, weightage, settings-based grading/GPA, assigned-teacher marks entry, absent/exempt states, draft/submission lock and reasoned audited corrections.
+- **1B Results:** subject and overall totals, percentages, grades, GPA, pass/fail, tied class ranks, cumulative term history, configurable GPA scale, publish/unpublish controls, parent/student published-only visibility, CSV export, printable marksheet and per-student PDF report cards.
+- **1C Calendar:** audience-scoped events, holidays, sports/annual days/deadlines, scheduled exam feed, idempotent in-app reminders, holiday attendance blocking, parent PTM booking/leadership decisions and timetable holiday exceptions. Mobile calendar uses a chronological agenda/list.
+- **1D Parent/Student:** school- and linked-child-scoped fees, payment receipts, published results, attendance, timetable, homework/materials and leave requests. Approved leave updates attendance and audit history. Parent messaging is limited to teachers assigned to a linked child's class; parents can report conversations, school leadership can disable messaging, and flagged threads are visible only to school admin roles.
+- **1E QA:** GitHub Actions run [#357](https://github.com/abidjfd-12/Skoolio-/actions/runs/49078662871) passed **98 unit tests** (21 test files) and **55 Playwright E2E tests**, including 360×740, 390×844, 820×1180 and 1440×900 viewports, light/dark themes, axe checks, parent messaging/report flow and admin flagged-thread review. Type-check, lint and production build passed.
+- Earlier checkpoints: [run #318](https://github.com/abidjfd-12/Skoolio-/actions/runs/49076447044) passed 94 unit tests and 53 Playwright tests on its commit; [run #350](https://github.com/abidjfd-12/Skoolio-/actions/runs/49078274322) passed 97 unit tests and 55 Playwright tests on the messaging UI commit.
+- **Certification:** verified by automated tests in CI (emulated browsers, not a physical device).
+- This remains a browser-only IndexedDB demo. No real backend, production authentication, email, SMS, WhatsApp or payment gateway is connected; external integrations remain not configured.
 
-**Phase 1 status: PARTIAL.** See `docs/PROGRESS.md` for the exact remaining scope.
+**Phase 1 status: DONE.** PR #8 is the delivery PR; merge status is tracked in docs/PROGRESS.md.
