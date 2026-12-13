@@ -1,6 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {calculateExamResults} from "@/shared/exam-results";
 import type {ExamRecord,ExamMark} from "@/shared/exams-types";
+const baseExam=(id:string):ExamRecord=>({...base,id});
 const base={schoolId:"s",termId:"t",sessionId:"y",kind:"unit_test" as const,title:"Math",classId:"c",subjectId:"m",date:"2026-12-01",startTime:"09:00",endTime:"10:00",maxMarks:100,passingMarks:40,weightage:100,status:"scheduled" as const,createdAt:"x",updatedAt:"x",createdBy:"x"};
 const exam=(id:string):ExamRecord=>({...base,id});
 const mark=(id:string,studentId:string,marks:number):ExamMark=>({id,schoolId:"s",examId:id.startsWith("b")?"b":"a",studentId,marks,flag:"present",status:"submitted",createdAt:"x",updatedAt:"x",createdBy:"x"});
@@ -14,3 +15,9 @@ describe("exam result calculations",()=>{
   expect(calculateExamResults([exam("a")],[absent,exempt],[{label:"A",min:0,max:100}])).toEqual([]);
  });
 });
+
+describe("term-wide results",()=>{it("aggregates multiple assessments into a cumulative term result",()=>{
+ const first=baseExam("term-exam-1"),second={...baseExam("term-exam-2"),subjectId:"science"};
+ const rows=calculateExamResults([first,second],[mark("m1","student-1",80),{...mark("m2","student-1",90),examId:"term-exam-2"}],[{label:"A",min:80,max:100}],{A:4});
+ expect(rows).toHaveLength(1);expect(rows[0]).toMatchObject({studentId:"student-1",total:170,max:200,percentage:85,grade:"A",gpa:4,subjects:2,rank:1});
+});});

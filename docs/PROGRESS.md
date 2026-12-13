@@ -62,15 +62,15 @@
 Implementation branch: `prompt-4-phase-1`
 
 - [x] 1A core exams and marks entry: term and schedule forms, marks grid, absent/exempt validation, teacher assignment check, draft/submit lock and reasoned correction audit. Automated regression tests now cover assigned/unassigned teacher, lock and correction.
-- [ ] 1A remaining: exam room selection is stored as an optional field but not yet exposed in the schedule UI; final per-subject schedule/roster edge cases need expansion.
+- [x] 1A room selector is exposed in the exam schedule UI and records active school rooms; exam rows show the selected room. Remaining roster edge cases are still tracked.
 - [x] 1B core results: calculation helpers cover total, percentage, grade, GPA lookup, pass/fail and tied competition ranks; publication is permission-gated and requires marks for every active enrollee; linked portal exposes published results only; CSV, print and per-student PDF report card exist.
-- [ ] 1B remaining: term-wide cumulative results/performance history and a school-settings editor for the GPA scale are not complete.
+- [x] 1B term-wide cumulative result/performance table aggregates assessments in a selected term; regression test covers multiple assessments and GPA band mapping. [ ] A school-settings editor for the GPA scale is not complete.
 - [x] 1C core calendar: event create/cancel, audience filtering, idempotent in-app reminders, holiday attendance block and scheduled-exam calendar feed. Tests cover reminder deduplication and holiday attendance rejection.
 - [ ] 1C remaining: parent-teacher meeting appointment-slot booking and timetable holiday exceptions are not complete. Calendar is an upcoming-event agenda list, including on mobile.
 - [x] 1D core parent/student self-service: service-level self/linked-child scoping for fee invoices, published results, attendance, homework/materials, timetable and leave requests; leadership leave approvals update attendance and create an audit event. Tests cover cross-school scope and leave approval.
 - [ ] 1D remaining: parent-to-linked-child-teacher messaging, school-level messaging disable and admin flagged-thread view are not implemented.
 - [x] 1E automated QA: 90 unit tests and 53 Playwright E2E tests passed in run #299. The browser suite includes the 360×740, 390×844, 820×1180 and 1440×900 viewports, light/dark portal checks, axe serious/critical checks and workflow coverage. Type-check, lint and production build passed.
-- [ ] Follow-up documentation commit CI pending. No green status is claimed for that documentation commit until its own workflow completes.
+- [ ] Follow-up scope commit CI pending. It adds room selection and cumulative term performance; no green status is claimed until its own workflow completes.
 - Implementation commits: 1D `a5becc8`; 1E `0c818ab`; targeted CI/type/test fixes through `70c2e6b`.
 - Certification wording: **verified by automated tests in CI (emulated browsers, not a physical device)**.
 
