@@ -18,6 +18,6 @@ describe("exam result calculations",()=>{
 
 describe("term-wide results",()=>{it("aggregates multiple assessments into a cumulative term result",()=>{
  const first=baseExam("term-exam-1"),second={...baseExam("term-exam-2"),subjectId:"science"};
- const rows=calculateExamResults([first,second],[mark("m1","student-1",80),{...mark("m2","student-1",90),examId:"term-exam-2"}],[{label:"A",min:80,max:100}],{A:4});
+ const rows=calculateExamResults([first,second],[{...mark("m1","student-1",80),examId:"term-exam-1"},{...mark("m2","student-1",90),examId:"term-exam-2"}],[{label:"A",min:80,max:100}],{A:4});
  expect(rows).toHaveLength(1);expect(rows[0]).toMatchObject({studentId:"student-1",total:170,max:200,percentage:85,grade:"A",gpa:4,subjects:2,rank:1});
 });});

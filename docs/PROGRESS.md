@@ -70,7 +70,7 @@ Implementation branch: `prompt-4-phase-1`
 - [x] 1D core parent/student self-service: service-level self/linked-child scoping for fee invoices, published results, attendance, homework/materials, timetable and leave requests; leadership leave approvals update attendance and create an audit event. Tests cover cross-school scope and leave approval.
 - [ ] 1D remaining: parent-to-linked-child-teacher messaging, school-level messaging disable and admin flagged-thread view are not implemented.
 - [x] 1E automated QA: 90 unit tests and 53 Playwright E2E tests passed in run #299. The browser suite includes the 360×740, 390×844, 820×1180 and 1440×900 viewports, light/dark portal checks, axe serious/critical checks and workflow coverage. Type-check, lint and production build passed.
-- [ ] Follow-up scope commit CI pending. It adds room selection and cumulative term performance; no green status is claimed until its own workflow completes.
+- [ ] Follow-up scope commit CI pending. Run #302 found a test-fixture mismatch: the second assessment mark was keyed to the wrong exam ID, so the aggregation helper correctly ignored it. The fixture now keys both marks to their corresponding assessment IDs; the room selector and cumulative term view are retained.
 - Implementation commits: 1D `a5becc8`; 1E `0c818ab`; targeted CI/type/test fixes through `70c2e6b`.
 - Certification wording: **verified by automated tests in CI (emulated browsers, not a physical device)**.
 
