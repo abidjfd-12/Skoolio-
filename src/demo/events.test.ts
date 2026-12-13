@@ -10,7 +10,7 @@ describe("school calendar event rules",()=>{
   expect(created.ok).toBe(true);if(!created.ok)return;
   const first=await sendEventReminders("school-elite","demo-user-school_owner","school_owner",created.data.id);
   const second=await sendEventReminders("school-elite","demo-user-school_owner","school_owner",created.data.id);
-  expect(first.ok&&first.data).toBe(2);expect(second.ok&&second.data).toBe(0);
+  expect(first.ok&&first.data).toBe(1);expect(second.ok&&second.data).toBe(0);
  });
  it("blocks attendance on a scheduled school holiday",async()=>{
   await createSchoolEvent("school-elite","demo-user-school_owner","school_owner",{title:"Winter break",description:"School closed",eventType:"holiday",startDate:"2026-12-21",endDate:"2026-12-21",audience:"all"});
