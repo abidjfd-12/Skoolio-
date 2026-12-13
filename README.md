@@ -113,3 +113,6 @@ The Phase 2 finance/payroll implementation is already merged to `main` in PR #3.
 - **2E — Payslips:** both schools verify the Teacher portal's own payslip view and PDF download.
 - GitHub Actions run #257 passed **37 Playwright E2E tests**, **79 unit tests**, type-check, lint and production build. [Phase 2 Playwright report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
 - Automated browser checks use emulated Chromium viewports; no physical phone or tablet testing is claimed. PR #6 is merged to `main`.
+
+## Prompt 4 — Phase 1 (in progress)
+- Exams engine implementation is underway on `prompt-4-phase-1`. This remains a browser-only demo; no external service is connected.

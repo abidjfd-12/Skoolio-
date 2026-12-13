@@ -56,3 +56,11 @@
 - [x] Phase 2 Playwright artifact: [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
 - [x] Final QA PR #6 merged into `main` (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
 - Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
+
+## Prompt 4 — Phase 1 (in progress)
+
+- [ ] 1A — Exams engine: term, schedule and mark-entry service work is being added on `prompt-4-phase-1`; CI verification is pending.
+- [ ] 1B — Results and publishing: NOT STARTED.
+- [ ] 1C — Events and calendar: NOT STARTED.
+- [ ] 1D — Parent and Student self-service: NOT STARTED.
+- [ ] 1E — Phase 1 browser QA: NOT STARTED.
