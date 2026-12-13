@@ -36,18 +36,22 @@
 
 ## Prompt 3 — Phase 2
 
-- Existing source and README on `main` already contain finance collection, receipts/refunds, defaulters/reports, payroll and payslip features.
-- These existing implementations have not yet been independently re-audited against every Phase 2 acceptance criterion in this task.
-- Required automated Playwright coverage and per-checkpoint progress/CI verification remain pending.
+- [x] Finance and payroll demo implementation completed and merged to `main` in PR #3.
+- [x] Automated QA completed on `prompt-3-phase-2-qa`; no feature implementation was restarted or replaced.
+- [x] Type-check, lint, 78 unit tests and production build passed in GitHub Actions run #241.
+- [x] 37 Playwright E2E tests passed in run #241.
+- [x] Browser report, screenshots and traces uploaded as a workflow artifact.
+- [x] QA PR #6 opened against `main`; the PR is open and awaiting merge.
+- Scope note: browser checks use emulated Chromium viewports. No physical phone or tablet testing is claimed.
 
 ## Prompt 3 — Phase 2 automated QA
 
-The Phase 2 feature implementation is already merged to `main` in PR #3 (`feat(demo): fee collection, receipts, refunds, finance reports, payroll`). This branch preserves that implementation and adds the requested browser verification; the existing `prompt-3-phase-2` branch is retained unchanged because its PR has already been merged.
-
-- [ ] 2A — Ledger + collection: browser flow for partial collection, receipt preview and payment history across Elite Public School and Al-Noor Academy at all four viewports and both themes. Test written; CI pending. Added the collection-tab reset between viewport/theme iterations, constrained generated invoice due dates to their billing month, aligned school selectors with visible login-card names, and selected the finance Student option by matching the actual student name on the generated invoice. The earlier CI failures exposed two fixture assumptions: the default class is Nursery (which has no seeded enrollments), while demo students are enrolled in Class 1; and the payment form must select the exact student shown on the generated invoice. The browser setup now explicitly selects Class 1 and matches that invoice student before collecting payment. The next run passed collection/receipt flows on desktop but found real overflow at mobile and tablet widths: the five Finance workspace tabs forced their parent cards to a 600px minimum width. Updated the finance tab layout to wrap on tablet and use a compact three-column grid on mobile; all finance cards now declare min-width:0. Earlier locator/fixture issues were also resolved: seeded demo students are enrolled in Class 1 (not Nursery), and the form now selects the exact active Class 1 student whose invoice exists. CI's earlier run had 19 passing and 12 failing tests, all 12 failing on the same responsive overflow assertion; this fix targets that actual UI issue. Removed an unused helper caught by lint and bounded Playwright waits to 10 seconds (60-second case cap). Reduced repeated screenshot/axe work to one axe scan per viewport/theme while retaining screenshots for collection and payment history. Split the 16 school × viewport × theme cases into independent Playwright tests.
-- [ ] 2B — Receipts + refunds: pending.
-- [ ] 2C — Defaulters + reports: pending.
-- [ ] 2D — Payroll core: pending.
-- [ ] 2E — Payslips + wrap-up: pending.
-- Functional test evidence already present in `src/demo/finance.test.ts` and `src/demo/payroll.test.ts`: duplicate payment idempotency, immutable ledger, refund cap and separate approver, payroll prepare/approve/pay separation and locking, teacher-only payslip scope, reminder deduplication, and two-school finance/payroll walkthrough.
-- [ ] Phase 2 Playwright matrix, CI and final PR: pending.
+- [x] 2A — Ledger + collection: partial collection, receipt preview and payment history for Elite Public School and Al-Noor Academy across 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes (16 cases).
+- [x] 2B — Receipts + refunds: receipt PDF download, Accountant refund request and separate School Owner approval in both schools.
+- [x] 2C — Defaulters + reports: overdue defaulter views, in-app reminders and finance CSV export in both schools.
+- [x] 2D — Payroll core: HR payroll preparation, separate School Owner approval, payment reference and paid-run locking in both schools.
+- [x] 2E — Payslips + wrap-up: Teacher portal own-payslip scope and PDF download in both schools.
+- [x] Responsive overflow and axe accessibility checks are included in the browser matrix.
+- [x] CI run #241: 37 Playwright E2E tests passed; 78 unit tests passed; type-check, lint and production build passed.
+- [x] Final QA PR opened: #6 (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
+- Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
