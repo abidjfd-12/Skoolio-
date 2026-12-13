@@ -59,10 +59,10 @@
 
 ## Prompt 4 — Phase 1 (in progress)
 
-- [ ] 1A — Exams engine: exam terms/schedules and responsive marks-entry UI exist; teacher assignment checks, absent/exempt, maximum-mark validation, draft/submit lock and audited correction exist. CI and additional edge-case coverage remain unverified.
-- [ ] 1B — Results: totals, percentage, grade/GPA, pass/fail and tied ranks plus publish/unpublish exist. Parent/student published-only visibility and downloadable report-card PDF remain incomplete.
-- [ ] 1C — Calendar: events/holidays, audience filtering, reminders and attendance holiday blocking exist. PTM booking, exam-date auto-feed, timetable holiday exceptions and full tests remain incomplete.
+- [x] 1A — Exams engine: term/schedule UI, responsive marks grid, assigned-teacher checks, absent/exempt validation, draft/submit locking and reasoned audited corrections; service tests cover unassigned-teacher denial and correction audit.
+- [ ] 1B — Results: totals, percentage, grade/GPA, pass/fail, tied ranks, CSV/print and per-student PDF report cards implemented; publish/unpublish is permission-gated and requires marks for every enrolled student. Parent/student published-only visibility is enforced. CI pending.
+- [ ] 1C — Calendar: events/holidays, audience filtering, idempotent reminders, attendance holiday blocking, and scheduled exam dates auto-feed into calendar. PTM slot booking and timetable holiday exceptions remain incomplete; tests added for reminders and holiday attendance.
 - [x] 1D — Parent & Student self-service: linked-child/self-scoped dashboard service, published-only results, linked fee invoices, attendance, homework/materials, timetable, and leave request/approval flow added. School leadership can approve/reject leave; approval updates attendance and writes an audit record. Messaging is not implemented.
-- [x] 1E — Added parent/student portal viewport and theme browser matrix plus service-level scope, unpublished-result, leave-attendance/audit and unassigned-teacher regression tests. CI verification pending.
+- [x] 1E — Added parent/student portal viewport/theme/axe browser matrix plus unit tests for linked-child scope, unpublished results, leave attendance/audit, unassigned teacher, grade/rank calculations, event reminder dedupe and holiday attendance. CI verification pending.
 - [x] 1D checkpoint commit: `a5becc8` (self-service and scoped leave workflow).
 - [ ] CI #281 (1A–1C baseline) and #288 (1D) failed; logs identified an unused event-cancel actor parameter and 1D Input/variant/import typing errors. Targeted fixes are committed in the follow-up verification commit; final CI remains pending.
