@@ -105,7 +105,7 @@ describe("ledger reconciliation under mixed payment activity",()=>{
   const reversed=await reverseFeePayment("school-elite","demo-user-school_owner","school_owner",payments[payments.length-1].id,"Ledger reconciliation reversal");
   expect(reversed.ok).toBe(true);
   const entries=await db.financeLedger.where("invoiceId").equals(invoice.id).toArray();
-  const paidPaisa=entries.filter(x=>x.kind==="payment").reduce((sum,x)=>sum+x.amountPaisa,0);
+  const paidPaisa=entries.filter(x=>x.kind==="payment").reduce((sum,x)=>sum+Math.abs(x.amountPaisa),0);
   const reversedPaisa=entries.filter(x=>x.kind==="payment_reversal").reduce((sum,x)=>sum+x.amountPaisa,0);
   const refundedPaisa=entries.filter(x=>x.kind==="refund").reduce((sum,x)=>sum+x.amountPaisa,0);
   const balance=await getInvoiceBalance("school-elite",invoice);
