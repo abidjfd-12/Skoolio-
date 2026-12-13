@@ -77,7 +77,7 @@ for (const school of schools) {
     await page.getByLabel("Reason").fill("Automated QA partial refund");
     await page.getByRole("button", { name: "Submit refund request" }).click();
     await expect(page.locator(".demo-notice")).toContainText("Refund request submitted for separate approval");
-    await expect(page.getByText("Automated QA partial refund")).toBeVisible();
+    await expect(page.getByText("Automated QA partial refund").first()).toBeVisible();
     await logout(page);
     await login(page, school, "School Owner");
     await openPage(page, "Finance Reports");
@@ -86,7 +86,7 @@ for (const school of schools) {
     await expect(request).toBeVisible();
     await request.getByRole("button", { name: "Approve" }).click();
     await expect(page.locator(".demo-notice")).toContainText("Refund approved and recorded in the ledger");
-    await expect(page.getByText("Automated QA partial refund")).toBeVisible();
+    await expect(page.getByText("Automated QA partial refund").first()).toBeVisible();
     await expect(page.getByText("Refunded", { exact: true })).toBeVisible();
   });
 
