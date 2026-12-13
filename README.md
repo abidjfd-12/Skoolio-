@@ -43,7 +43,7 @@ Copy `.env.example` to `.env.local`. The demo stage needs no credentials or exte
 The demo data path is UI → TanStack Query hooks → typed API functions → Zod-validated services → repository interfaces → Dexie tables. Shared permission rules and school-scoped data conventions live under `src/shared`. UI code does not import mock dashboard records as its source of truth for the new demo workspace.
 
 ## Security and honesty
-Client-side role checks are for demonstrating navigation and workflows only. A user can inspect or modify browser storage. Production authorization, tenant isolation, audit integrity and sensitive access must be enforced by server-side checks and database RLS in the later backend prompts. Demo login does not verify identity.
+Client-side role checks are for demonstrating navigation and workflows only. A user can inspect or modify browser storage. Production authorization, tenant isolation, audit integrity and sensitive access must be enforced by server-side checks and database RLS before launch. Demo login does not verify identity.
 
 ## Additions
 - Seeded two demo schools with the same role account able to switch between their memberships.
@@ -55,6 +55,12 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Added standard/custom fee heads, class/session structures, student overrides, paisa-based invoice lines, sequential invoice numbers, idempotent generation, typed adjustments and capped late-fee cycles.
 - Added a lazily loaded PDF invoice generator. Fee collection, payment gateways, SMS and email are not part of Prompt 3 Phase 1.
 - Added a teacher Overview card for today's assigned classes, using the Asia/Karachi timetable and shared 12-hour time formatter.
+- Added librarian-only library catalogue and circulation, transactional copy-capacity validation, and one fee invoice/line/immutable ledger charge per late fine.
+- Added transport vehicles, routes/stops, student assignments and vehicle-wide transactional capacity checks.
+- Added inventory and asset register; stock is calculated from append-only movements and negative stock is rejected.
+- Added in-app announcements with audience filtering. Email, SMS and WhatsApp remain Not configured and disabled.
+- Added school-scoped Reports & Analytics aggregates and CSV export.
+- Added Starter/Growth/Pro SaaS demo plans, module gating, suspension status-only access, and owner-approved time-boxed read-only platform support grants.
 
 ## Prompt 2 Phase 2 delivery
 - Staff records support school-scoped creation, editing, unique employee numbers and employment status.
@@ -71,7 +77,7 @@ Client-side role checks are for demonstrating navigation and workflows only. A u
 - Fees support standard/custom heads, class/session/section structures, student-specific overrides, monthly/one-time/per-exam billing, invoice filters and bulk generation. Invoice numbering is per school/year; invoice lines are idempotent by student/session/period/head and all amounts are integer paisa.
 - Concessions, scholarships, discounts and waivers are separate adjustment lines with reasons. The waiver threshold is configurable; high-value waivers require approval by a different user. Late fees support flat/per-day rules, grace days, caps, preview and once-per-cycle audited application.
 - Student and parent fee views are read-only and scoped to the student's or linked children's records. Invoice PDFs are generated with a lazy-loaded pdf-lib import.
-- This remains a browser-only demo. No payment gateway, email, SMS, payroll, or external provider is connected; those later workflows remain in their assigned prompts.
+- This remains a browser-only demo. No payment gateway, email, SMS, WhatsApp, bank API or external provider is connected.
 - Verification: GitHub Actions CI runs type-check, lint, tests and production build on every push and pull request. The final phase-branch commit is verified by its latest green Actions run. Responsive and theme-aware styles are included; manual visual QA on physical mobile devices is not represented as an automated CI check.
 
 ## Prompt 3 Phase 2 delivery
@@ -128,3 +134,16 @@ Implementation branch: prompt-4-phase-1 · PR #8
 - This remains a browser-only IndexedDB demo. No real backend, production authentication, email, SMS, WhatsApp or payment gateway is connected; external integrations remain not configured.
 
 **Phase 1 status: DONE.** PR #8 contains the complete Phase 1 delivery.
+
+
+## Prompt 4 — Phase 2 delivery
+
+Implementation branch: `prompt-4-phase-2`. The delivery covers Library, Transport, Inventory & Assets, in-app Communication, Reports & Analytics and Platform/SaaS demo controls. Final CI and PR merge status are recorded in `docs/PROGRESS.md`.
+
+- Library is restricted to Librarian; a returned overdue loan creates a single idempotent fine invoice, invoice line and immutable fee-ledger entry.
+- Transport validates active vehicle capacity across all routes using that vehicle. Inventory stock is derived only from append-only movements.
+- Announcements are audience-scoped and in-app only. Email/SMS/WhatsApp show Not configured and cannot be enabled from the demo.
+- Platform Super Admin sees only school/subscription metadata by default. Operational aggregates require a named school owner's time-limited, read-only grant; school owners can revoke access.
+- Suspended schools receive only the suspension status screen; plan module entitlements filter the workspace navigation.
+- Detailed role/module status, demo steps and the production-backend migration map are in `docs/MODULE_STATUS.md`, `docs/DEMO_WALKTHROUGH.md` and `docs/REAL_BACKEND_MAP.md`.
+- **No external integration is connected.** This is IndexedDB demo behavior, not production server-side security.
