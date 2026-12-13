@@ -30,7 +30,7 @@ async function openPage(page: Page, name: string) {
   } else {
     await desktopNav.getByRole("button", { name: new RegExp(name, "i") }).click();
   }
-  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name, exact: true }).first()).toBeVisible();
 }
 
 for (const viewport of viewports) {
