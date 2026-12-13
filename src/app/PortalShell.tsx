@@ -7,7 +7,7 @@ import {
   Building2, ClipboardCheck, X, LogOut
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
-import { Avatar, AvatarStack, BottomSheet, Card, DataTable, EmptyState, StatusChip, ThemeToggle, Toast } from "@/components/ui";
+import { Avatar, AvatarStack, BottomSheet, Card, DataTable, StatusChip, ThemeToggle, Toast } from "@/components/ui";
 import { AreaChart, BarChart, DonutChart } from "@/components/charts";
 import type { PortalRole } from "@/mocks/portal";
 import { usePortalMocks } from "@/hooks/usePortalMocks";
@@ -52,7 +52,7 @@ function Dashboard({role,mocks}:{role:PortalRole;mocks:ReturnType<typeof usePort
   </div>
  </div>;
 }
-function ModulePage({item}:{item:NavItem}){return <div className="dashboard-content"><div className="welcome-row"><div><p className="eyebrow">SKOOLIO MODULE</p><h1>{item.label}</h1><p className="muted">This module is included in the Skoolio workspace navigation.</p></div></div><Card><EmptyState title="This module is coming in a later prompt" description="The portal shell and navigation are ready. Module workflows, connected data and permissions will be implemented in upcoming prompts."/></Card></div>;}
+function ModulePage({item}:{item:NavItem}){return <div className="dashboard-content"><div className="welcome-row"><div><p className="eyebrow">LEGACY PORTAL PREVIEW</p><h1>{item.label}</h1><p className="muted">This older static portal preview is not the active application workspace.</p></div></div><Card><p>Open the main Skoolio demo workspace to use the implemented school workflows, role permissions and browser data.</p></Card></div>;}
 export default function PortalShell(){
  const location=useLocation(),navigate=useNavigate(),{resolvedTheme,toggleTheme}=useTheme(),role=getRole(location.pathname),items=navByRole[role],active=items.find(n=>n.path===location.pathname)||items[0],profile=meta[role],mocks=usePortalMocks();
  const [collapsed,setCollapsed]=useState(false),[moreOpen,setMoreOpen]=useState(false),[roleOpen,setRoleOpen]=useState(false),[search,setSearch]=useState(""),[toast,setToast]=useState(""),[notifications,setNotifications]=useState(false),[quickAdd,setQuickAdd]=useState(false),[quickContext,setQuickContext]=useState("Quick add");
@@ -64,18 +64,18 @@ export default function PortalShell(){
  const clearPress=()=>{if(pressTimer.current!==undefined){window.clearTimeout(pressTimer.current);pressTimer.current=undefined;}};
  const beginPress=(item:NavItem)=>{clearPress();longPressed.current=false;pressTimer.current=window.setTimeout(()=>{longPressed.current=true;openQuick("Quick actions · "+item.label);},550);};
  const go=(path:string)=>{saveScroll();navigate(path);setMoreOpen(false);setSearch("");requestAnimationFrame(()=>window.scrollTo(0,scrollPositions.current[path]??0));};
- const setRole=(next:PortalRole)=>{setRoleOpen(false);go(navByRole[next][0].path);setToast("Demo role switched. Real role permissions arrive in Prompt 2.");};
+ const setRole=(next:PortalRole)=>{setRoleOpen(false);go(navByRole[next][0].path);setToast("Role preview changed in this legacy shell; use the main workspace for enforced demo role access.");};
  useEffect(()=>{const old=window.history.scrollRestoration;window.history.scrollRestoration="manual";const onScroll=()=>{scrollPositions.current[location.pathname]=window.scrollY;};const onPop=()=>{setMoreOpen(false);setNotifications(false);};window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("popstate",onPop);requestAnimationFrame(()=>window.scrollTo(0,scrollPositions.current[location.pathname]??0));return()=>{window.history.scrollRestoration=old;window.removeEventListener("scroll",onScroll);window.removeEventListener("popstate",onPop);};},[location.pathname]);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();document.getElementById("portal-search")?.focus();}if(e.key==="Escape"){setMoreOpen(false);setNotifications(false);setQuickAdd(false);setSearch("");}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);},[]);
  const mobileNav=items.slice(0,4);
  return <div className="portal-app"><a className="skip-link" href="#portal-main">Skip to content</a>
   <aside className={`portal-sidebar ${collapsed?"is-collapsed":""}`}>
    <div className="sidebar-brand"><span className="brand-mark"><GraduationCap/></span>{!collapsed&&<div><strong>SKOOLIO</strong><small>Smarter school management</small></div>}<button className="collapse-control" aria-label="Collapse sidebar" onClick={()=>setCollapsed(!collapsed)}><Menu size={18}/></button></div>
-   {!collapsed&&<button className="school-switcher" onClick={()=>setToast("School and branch switching will be connected in a later prompt.")}><span className="school-emblem">G</span><span><strong>Greenfield School</strong><small>Quetta · Main campus</small></span><ChevronDown size={15}/></button>}
+   {!collapsed&&<button className="school-switcher" onClick={()=>setToast("Choose your school from the main Skoolio demo login screen.")}><span className="school-emblem">G</span><span><strong>Greenfield School</strong><small>Quetta · Main campus</small></span><ChevronDown size={15}/></button>}
    <nav className="sidebar-nav" aria-label="Main navigation">{Object.entries(grouped).map(([group,groupItems])=><div className="nav-group" key={group}>{!collapsed&&<p>{group}</p>}{groupItems.map(item=><NavLink key={item.path} to={item.path} end={item.path===items[0].path} title={collapsed?item.label:undefined} className={({isActive})=>"sidebar-link "+(isActive?"active":"")}><item.icon size={18}/>{!collapsed&&<span>{item.label}</span>}</NavLink>)}</div>)}</nav>
    {!collapsed&&<div className="sidebar-online"><p>ACTIVE STAFF ONLINE</p><AvatarStack names={["Ayesha Khan","Hamza Ali","Sara Ahmed","Omar Shah"]}/><small>4 team members online</small></div>}
-   <button className="sidebar-profile" onClick={()=>setRoleOpen(!roleOpen)}><Avatar name={profile.name}/>{!collapsed&&<span><strong>{profile.name}</strong><small>{profile.title}</small></span>}<ChevronDown size={15}/></button><button className="sidebar-logout" onClick={()=>setToast("Sign out will be connected when authentication is implemented.")}><LogOut size={16}/>{!collapsed&&<span>Sign out</span>}</button>
-   {roleOpen&&<div className="role-menu"><p>DEMO ONLY — REAL ROLES ARRIVE IN PROMPT 2</p>{mocks.roleOptions.map(r=><button key={r.value} onClick={()=>setRole(r.value)}>{r.label}{r.value===role&&<span>✓</span>}</button>)}</div>}
+   <button className="sidebar-profile" onClick={()=>setRoleOpen(!roleOpen)}><Avatar name={profile.name}/>{!collapsed&&<span><strong>{profile.name}</strong><small>{profile.title}</small></span>}<ChevronDown size={15}/></button><button className="sidebar-logout" onClick={()=>setToast("Sign out is available in the main Skoolio demo workspace.")}><LogOut size={16}/>{!collapsed&&<span>Sign out</span>}</button>
+   {roleOpen&&<div className="role-menu"><p>LEGACY ROLE PREVIEW</p>{mocks.roleOptions.map(r=><button key={r.value} onClick={()=>setRole(r.value)}>{r.label}{r.value===role&&<span>✓</span>}</button>)}</div>}
   </aside>
   <div className="portal-main">
    <header className="portal-topbar"><div className="mobile-brand"><span className="brand-mark"><GraduationCap/></span><strong>SKOOLIO</strong></div><div className="topbar-context"><span>{profile.title}</span><small>Academic session 2026–2027</small></div>
@@ -89,7 +89,7 @@ export default function PortalShell(){
   </div>
   <nav className="mobile-tabbar" aria-label="Mobile navigation">{mobileNav.map(item=><NavLink key={item.path} to={item.path} end={item.path===items[0].path} onClick={e=>{if(longPressed.current){e.preventDefault();longPressed.current=false;return;}if(e.button===0&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(item.path);}}} onPointerDown={()=>beginPress(item)} onPointerUp={clearPress} onPointerLeave={clearPress} onPointerCancel={clearPress} onContextMenu={e=>{e.preventDefault();openQuick("Quick actions · "+item.label);}} className={({isActive})=>isActive?"mobile-tab active":"mobile-tab"}><item.icon size={19}/><span>{item.label.split(" ")[0]}</span></NavLink>)}<button className="mobile-tab" onClick={()=>setMoreOpen(true)}><MoreHorizontal size={19}/><span>More</span></button></nav>
   <BottomSheet open={moreOpen} title="More navigation" onClose={()=>setMoreOpen(false)}><div className="mobile-more-list">{items.slice(4).map(item=><button key={item.path} onClick={()=>go(item.path)}><item.icon size={18}/>{item.label}</button>)}</div><div className="mobile-role-options"><p>DEMO ONLY — REAL ROLES ARRIVE IN PROMPT 2</p>{mocks.roleOptions.map(option=><button key={option.value} onClick={()=>setRole(option.value)}>{option.label}{option.value===role?" ✓":""}</button>)}</div></BottomSheet>
-  <BottomSheet open={quickAdd} title={quickContext} onClose={()=>setQuickAdd(false)}><div className="quick-add-grid">{["Add student","Add staff member","Create class","Record fee"].map((label,i)=><button key={label} onClick={()=>{setQuickAdd(false);setToast(label+" is a demo action. Workflow arrives in a later prompt.");}}>{[<Users/>,<BriefcaseBusiness/>,<BookOpen/>,<Wallet/>][i]}<span>{label}</span></button>)}</div></BottomSheet>
+  <BottomSheet open={quickAdd} title={quickContext} onClose={()=>setQuickAdd(false)}><div className="quick-add-grid">{["Add student","Add staff member","Create class","Record fee"].map((label,i)=><button key={label} onClick={()=>{setQuickAdd(false);setToast("This shortcut belongs to the retired static preview. Use the main Skoolio workspace for "+label.toLowerCase()+".");}}>{[<Users/>,<BriefcaseBusiness/>,<BookOpen/>,<Wallet/>][i]}<span>{label}</span></button>)}</div></BottomSheet>
   {toast&&<Toast message={toast} onClose={()=>setToast("")}/>}
  </div>;
 }
