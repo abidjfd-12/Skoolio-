@@ -18,6 +18,7 @@ describe("parent-teacher messaging controls",()=>{
  it("shows flagged threads only to school admin roles",async()=>{
   const created=await createParentMessage("school-elite","demo-user-parent","parent",{studentId:"school-elite-student-1",teacherUserId:"demo-user-teacher",subject:"Homework question",body:"Please call me."});expect(created.ok).toBe(true);if(!created.ok)return;
   const reported=await reportMessageThread("school-elite","demo-user-parent","parent",created.data.id,"Please review this conversation");expect(reported.ok).toBe(true);
+  const audit=await db.auditLogs.where("schoolId").equals("school-elite").toArray();expect(audit.map(x=>x.action)).toContain("communication.message_created");expect(audit.map(x=>x.action)).toContain("communication.message_reported");
   expect(await listFlaggedMessageThreads("school-elite","parent")).toHaveLength(0);
   expect(await listFlaggedMessageThreads("school-elite","teacher")).toHaveLength(0);
   expect(await listFlaggedMessageThreads("school-elite","accountant")).toHaveLength(0);
