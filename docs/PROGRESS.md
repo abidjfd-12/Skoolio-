@@ -38,21 +38,20 @@
 
 - [x] Finance and payroll demo implementation completed and merged to `main` in PR #3.
 - [x] Automated QA completed on `prompt-3-phase-2-qa`; no feature implementation was restarted or replaced.
-- [x] Type-check, lint, 79 unit tests and production build passed in GitHub Actions run #257.
-- [x] 37 Playwright E2E tests passed in run #257.
-- [x] Browser report, screenshots and traces uploaded as the [Phase 2 Playwright artifact](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
+- [x] Type-check, lint, 80 unit tests and production build passed in GitHub Actions run #275.
+- [x] 53 Playwright E2E tests passed in run #275.
+- [x] Browser report, screenshots and traces uploaded as the [Phase 2 Playwright artifact](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767/artifacts/16658803220).
 - [x] QA PR #6 merged into `main`.
 - Scope note: browser checks use emulated Chromium viewports. No physical phone or tablet testing is claimed.
 
 ## Prompt 3 — Phase 2 automated QA
 
-- [x] 2A — Ledger + collection: partial collection, receipt preview and payment history for Elite Public School and Al-Noor Academy across 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes (16 cases).
-- [x] 2B — Receipts + refunds: receipt PDF download, Accountant refund request and separate School Owner approval in both schools.
-- [x] 2C — Defaulters + reports: overdue defaulter views, in-app reminders and finance CSV export in both schools.
-- [x] 2D — Payroll core: HR payroll preparation, separate School Owner approval, payment reference and paid-run locking in both schools.
-- [x] 2E — Payslips + wrap-up: Teacher portal own-payslip scope and PDF download in both schools.
-- [x] Responsive overflow and axe accessibility checks are included in the browser matrix.
-- [x] CI run #257: 37 Playwright E2E tests passed; 79 unit tests passed; type-check, lint and production build passed. Added deterministic randomized partial-payment, refund and reversal reconciliation coverage; the test compares service balances against the shared ledger calculator and verifies entries for the test's own payment IDs.
-- [x] Phase 2 Playwright artifact: [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
-- [x] Final QA PR #6 merged into `main` (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
-- Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
+- [x] 2A — Ledger + collection: fee heads/structures, partial collection, receipt preview/PDF and payment history for both schools at 360×740, 390×844, 820×1180 and 1440×900 in light/dark themes. Fee setup, collection and receipt screens pass overflow and serious/critical axe checks.
+- [x] 2B — Receipts + refunds: receipt PDF download, Accountant refund request and separate School Owner approval in both schools; refund caps and requester/approver separation are covered by unit tests.
+- [x] 2C — Defaulters + reports + dashboard wiring: overdue views, deduplicated reminders, finance CSV export, dashboard collection/outstanding KPIs and parent linked-child fee statement isolation across schools.
+- [x] 2D — Payroll core: HR preparation, separate School Owner approval, payment reference and paid-run locking across both schools. Payroll Runs and Payroll Review pass overflow and serious/critical axe checks at 390px and 1440px in light/dark themes.
+- [x] 2E — Payslips + wrap-up: teacher-only payslip scope and PDF download across both schools. My Payslips passes overflow and serious/critical axe checks at 390px and 1440px in light/dark themes.
+- [x] Required finance/payroll regression coverage: idempotent double-submitted payment, deterministic randomized payments with refund/reversal ledger reconciliation, immutable ledger, refund cap, distinct refund/payroll approvers, paid-run lock, teacher-only payslip, parent linked-child fee scope and cross-school isolation.
+- [x] Final CI run #275: 53 Playwright E2E tests passed; 80 unit tests passed; type-check, lint and production build passed. [Run #275](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767); [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767/artifacts/16658803220).
+- [x] PR #3 (Phase 2 implementation) and PR #6 (initial QA) are merged into main. PR #7 contains the follow-up responsive fee/payroll checks and mobile payroll-tab fix.
+- Certification: **verified by automated tests in CI (emulated browsers, not a physical device)**.
