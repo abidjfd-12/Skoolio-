@@ -8,10 +8,12 @@ async function linked(schoolId:string,userId:string,role:DemoRole){const rows=aw
 export async function getStudentPortalSnapshot(schoolId:string,userId:string,role:DemoRole){
  if(role!=="student"&&role!=="parent")throw Error("Only linked student and parent accounts can open this portal.");
  const students=await linked(schoolId,userId,role),ids=new Set(students.map(s=>s.id));
- const [enrollments,attendance,invoices,exams,allMarks,allAssignments,submissions,allMaterials,allSlots,subjects,classes,sections,leaves]=await Promise.all([
+ const [enrollments,attendance,invoices,allReceipts,allPayments,exams,allMarks,allAssignments,submissions,allMaterials,allSlots,subjects,classes,sections,leaves]=await Promise.all([
  db.enrollments.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)&&x.status==="active").toArray(),
  db.attendance.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray(),
  db.feeInvoices.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray(),
+ db.feeReceipts.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray(),
+ db.feePayments.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray(),
  db.exams.where("schoolId").equals(schoolId).filter(x=>x.resultsPublished===true).toArray(),
  db.examMarks.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray(),
  db.homeworkAssignments.where("schoolId").equals(schoolId).filter(x=>x.status==="published").toArray(),
@@ -22,7 +24,8 @@ export async function getStudentPortalSnapshot(schoolId:string,userId:string,rol
  db.studentLeaves.where("schoolId").equals(schoolId).filter(x=>ids.has(x.studentId)).toArray()
  ]);
  const classesFor=new Set(enrollments.map(e=>e.classId)),sectionsFor=new Set(enrollments.map(e=>e.sectionId)),sessionsFor=new Set(enrollments.map(e=>e.sessionId)),published=new Set(exams.map(e=>e.id));
- return {students,enrollments,attendance,invoices,exams,marks:allMarks.filter(m=>published.has(m.examId)),assignments:allAssignments.filter(a=>classesFor.has(a.classId)&&sectionsFor.has(a.sectionId)&&sessionsFor.has(a.sessionId)),submissions,materials:allMaterials.filter(m=>classesFor.has(m.classId)&&sectionsFor.has(m.sectionId)),slots:allSlots.filter(s=>classesFor.has(s.classId)&&sectionsFor.has(s.sectionId)&&sessionsFor.has(s.sessionId)),subjects,classes,sections,leaves};
+ const receipts=allReceipts.map(receipt=>({receipt,payment:allPayments.find(payment=>payment.id===receipt.paymentId)})).filter(row=>!!row.payment);
+ return {students,enrollments,attendance,invoices,receipts,exams,marks:allMarks.filter(m=>published.has(m.examId)),assignments:allAssignments.filter(a=>classesFor.has(a.classId)&&sectionsFor.has(a.sectionId)&&sessionsFor.has(a.sessionId)),submissions,materials:allMaterials.filter(m=>classesFor.has(m.classId)&&sectionsFor.has(m.sectionId)),slots:allSlots.filter(s=>classesFor.has(s.classId)&&sectionsFor.has(s.sectionId)&&sessionsFor.has(s.sessionId)),subjects,classes,sections,leaves};
 }
 export async function requestStudentLeave(schoolId:string,userId:string,role:DemoRole,input:unknown){
  if(role!=="student"&&role!=="parent")return{ok:false as const,error:{code:"FORBIDDEN" as const,message:"Only a linked student or parent can request leave."}};
