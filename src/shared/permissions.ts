@@ -10,7 +10,7 @@ export const ROLE_PERMISSIONS: Record<DemoRole, PermissionKey[]> = {
  school_admin: [...keys(["dashboard","students","staff","academics","timetable","communication","events","reports"],["view","create","edit","approve","reject","export","print"])],
  accountant: [...keys(["dashboard","fees","reports"],["view","create","edit","export","print"]), "fees.collect_payment","fees.request_refund","fees.send_reminders"],
  teacher: [...keys(["dashboard","academics","attendance","homework","timetable","communication","exams"],["view","create","edit","publish"]), "payroll.self_view"],
- parent: [...keys(["dashboard","portals","communication","attendance","students","reports","timetable","homework","fees"],["view"]), "communication.create"],
+ parent: [...keys(["dashboard","portals","communication","attendance","students","reports","timetable","homework","fees"],["view"]), "communication.create","events.book_ptm"],
  student: [...keys(["dashboard","portals","academics","homework","attendance","library","timetable","fees"],["view"]), "homework.create"],
  librarian: keys(["dashboard","library"],["view","create","edit","delete","manage"]),
  transport_manager: keys(["dashboard","transport"],["view","create","edit","manage"]),

@@ -19,3 +19,17 @@ describe("school calendar event rules",()=>{
   expect(result.ok).toBe(false);if(!result.ok)expect(result.error.message).toContain("holiday");
  });
 });
+
+it("allows only a linked parent to request an available PTM slot once",async()=>{
+ const student=(await db.students.where("schoolId").equals("school-elite").first())!;
+ await db.students.update(student.id,{parentUserIds:["demo-user-parent"]});
+ const event=await createSchoolEvent("school-elite","demo-user-school_owner","school_owner",{title:"PTM Slot 09:00",description:"Teacher meeting",eventType:"ptm",startDate:"2026-12-20",endDate:"2026-12-20",startTime:"09:00",endTime:"09:15",audience:"parents"});
+ expect(event.ok).toBe(true);if(!event.ok)return;
+ const {bookParentTeacherMeeting}=await import("@/services/events-service");
+ const booked=await bookParentTeacherMeeting("school-elite","demo-user-parent","parent",{eventId:event.data.id,studentId:student.id});
+ expect(booked.ok).toBe(true);
+ const duplicate=await bookParentTeacherMeeting("school-elite","demo-user-parent","parent",{eventId:event.data.id,studentId:student.id});
+ expect(duplicate.ok).toBe(false);
+ const outsider=await bookParentTeacherMeeting("school-elite","demo-user-student","student",{eventId:event.data.id,studentId:student.id});
+ expect(outsider.ok).toBe(false);
+});
