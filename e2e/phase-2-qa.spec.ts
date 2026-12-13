@@ -101,7 +101,8 @@ for (const school of schools) {
   for (const viewport of viewports) {
     for (const theme of themes) {
       test(`2A — ${school} collection/receipt at ${viewport.name} in ${theme}`, async ({ page }, info) => {
-        test.setTimeout(90_000);
+        test.setTimeout(60_000);
+        page.setDefaultTimeout(10_000);
         const consoleErrors: string[] = [];
         page.on("console", msg => { if (msg.type() === "error") consoleErrors.push(msg.text()); });
         page.on("pageerror", error => consoleErrors.push(error.message));
