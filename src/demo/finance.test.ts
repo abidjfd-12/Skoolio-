@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import {beforeEach,describe,expect,it} from "vitest";
 import {db,seedDemoData} from "@/demo/db";
+import {calculateInvoiceBalance} from "@/shared/finance";
 import {generateInvoices,saveFeeStructure,listFees} from "@/services/fees-service";
 import {approvePayrollRun,markPayrollPaid,preparePayrollRun} from "@/services/payroll-service";
 import {approveFeeRefund,collectFeePayment,getInvoiceBalance,listFinance,markReceiptReprint,requestFeeRefund,reverseFeePayment,sendDefaulterReminders} from "@/services/finance-service";
@@ -75,4 +76,48 @@ describe("idempotent in-app defaulter reminders",()=>{
 describe("finance data role isolation",()=>{
  it("does not expose fee or finance records to teacher, HR Manager or principal",async()=>{for(const [userId,role] of [["demo-user-teacher","teacher"],["demo-user-hr_manager","hr_manager"],["demo-user-principal","principal"]] as const){const fees=await listFees("school-elite",userId,role);const finance=await listFinance("school-elite",userId,role);expect(fees.invoices).toHaveLength(0);expect(fees.structures).toHaveLength(0);expect(finance.payments).toHaveLength(0);expect(finance.ledger).toHaveLength(0);}});
  it("keeps full finance data limited to Accountant and School Owner",async()=>{const accountant=await listFinance("school-elite","demo-user-accountant","accountant");const owner=await listFinance("school-elite","demo-user-school_owner","school_owner");expect(accountant).toHaveProperty("payments");expect(owner).toHaveProperty("ledger");});
+});
+
+
+describe("ledger reconciliation under mixed payment activity",()=>{
+ it("reconciles deterministic randomized partial payments, one refund and one reversal",async()=>{
+  const invoice=await invoiceFor();
+  let seed=731;
+  const amounts:number[]=[];
+  for(let index=0;index<7;index++){
+   seed=(seed*48271)%2147483647;
+   amounts.push(50000+(seed%100000));
+  }
+  const payments:{id:string;amountPaisa:number}[]=[];
+  for(let index=0;index<amounts.length;index++){
+   const result=await pay(invoice.id,invoice.studentId,amounts[index],`random-ledger-key-${String(index).padStart(4,"0")}`);
+   expect(result.ok).toBe(true);
+   if(!result.ok)return;
+   payments.push(result.data.payment);
+  }
+  const refundAmount=Math.min(25000,Math.floor(payments[0].amountPaisa/2));
+  const request=await requestFeeRefund("school-elite","demo-user-accountant","accountant",{
+   invoiceId:invoice.id,paymentId:payments[0].id,amountPaisa:refundAmount,reason:"Deterministic ledger reconciliation"
+  });
+  expect(request.ok).toBe(true);
+  if(!request.ok)return;
+  const refund=await approveFeeRefund("school-elite","demo-user-school_owner","school_owner",request.data.id,true);
+  expect(refund.ok).toBe(true);
+  const reversed=await reverseFeePayment("school-elite","demo-user-school_owner","school_owner",payments[payments.length-1].id,"Ledger reconciliation reversal");
+  expect(reversed.ok).toBe(true);
+  const entries=await db.financeLedger.where("invoiceId").equals(invoice.id).toArray();
+  const paymentIds=new Set(payments.map(payment=>payment.id));
+  const ownPaymentEntries=entries.filter(entry=>entry.kind==="payment"&&entry.paymentId&&paymentIds.has(entry.paymentId));
+  const ownReversalEntries=entries.filter(entry=>entry.kind==="payment_reversal"&&entry.paymentId===payments[payments.length-1].id);
+  const ownRefundEntries=entries.filter(entry=>entry.kind==="refund"&&entry.paymentId===payments[0].id);
+  expect(ownPaymentEntries).toHaveLength(payments.length);
+  expect(ownReversalEntries.reduce((sum,entry)=>sum+Math.abs(entry.amountPaisa),0)).toBe(payments[payments.length-1].amountPaisa);
+  expect(ownRefundEntries.reduce((sum,entry)=>sum+Math.abs(entry.amountPaisa),0)).toBe(refundAmount);
+  const lines=await db.feeInvoiceLines.where("invoiceId").equals(invoice.id).toArray();
+  const balance=await getInvoiceBalance("school-elite",invoice);
+  const reconciled=calculateInvoiceBalance({invoiceLinesPaisa:lines.reduce((sum,line)=>sum+line.amountPaisa,0),entries:entries.map(entry=>({kind:entry.kind,amountPaisa:entry.amountPaisa}))});
+  expect(balance).toEqual(reconciled);
+  expect(balance.paidPaisa).toBeGreaterThanOrEqual(0);
+  expect(balance.refundedPaisa).toBeGreaterThanOrEqual(refundAmount);
+ });
 });

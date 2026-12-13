@@ -36,6 +36,22 @@
 
 ## Prompt 3 — Phase 2
 
-- Existing source and README on `main` already contain finance collection, receipts/refunds, defaulters/reports, payroll and payslip features.
-- These existing implementations have not yet been independently re-audited against every Phase 2 acceptance criterion in this task.
-- Required automated Playwright coverage and per-checkpoint progress/CI verification remain pending.
+- [x] Finance and payroll demo implementation completed and merged to `main` in PR #3.
+- [x] Automated QA completed on `prompt-3-phase-2-qa`; no feature implementation was restarted or replaced.
+- [x] Type-check, lint, 78 unit tests and production build passed in GitHub Actions run #241.
+- [x] 37 Playwright E2E tests passed in run #241.
+- [x] Browser report, screenshots and traces uploaded as a workflow artifact.
+- [x] QA PR #6 opened against `main`; the PR is open and awaiting merge.
+- Scope note: browser checks use emulated Chromium viewports. No physical phone or tablet testing is claimed.
+
+## Prompt 3 — Phase 2 automated QA
+
+- [x] 2A — Ledger + collection: partial collection, receipt preview and payment history for Elite Public School and Al-Noor Academy across 360×740, 390×844, 820×1180 and 1440×900, in light and dark themes (16 cases).
+- [x] 2B — Receipts + refunds: receipt PDF download, Accountant refund request and separate School Owner approval in both schools.
+- [x] 2C — Defaulters + reports: overdue defaulter views, in-app reminders and finance CSV export in both schools.
+- [x] 2D — Payroll core: HR payroll preparation, separate School Owner approval, payment reference and paid-run locking in both schools.
+- [x] 2E — Payslips + wrap-up: Teacher portal own-payslip scope and PDF download in both schools.
+- [x] Responsive overflow and axe accessibility checks are included in the browser matrix.
+- [x] CI run #247: 37 Playwright E2E tests passed; 79 unit tests passed; type-check, lint and production build passed. Added deterministic randomized partial-payment, refund and reversal reconciliation coverage; payment and reversal ledger signs are normalized when independently summing balances.
+- [x] Final QA PR opened: #6 (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
+- Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
