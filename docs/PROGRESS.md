@@ -52,6 +52,6 @@
 - [x] 2D — Payroll core: HR payroll preparation, separate School Owner approval, payment reference and paid-run locking in both schools.
 - [x] 2E — Payslips + wrap-up: Teacher portal own-payslip scope and PDF download in both schools.
 - [x] Responsive overflow and axe accessibility checks are included in the browser matrix.
-- [x] CI run #241: 37 Playwright E2E tests passed; 78 unit tests passed; type-check, lint and production build passed.
+- [x] CI run #247: 37 Playwright E2E tests passed; 79 unit tests passed; type-check, lint and production build passed. Added deterministic randomized partial-payment, refund and reversal reconciliation coverage; payment and reversal ledger signs are normalized when independently summing balances.
 - [x] Final QA PR opened: #6 (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
 - Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
