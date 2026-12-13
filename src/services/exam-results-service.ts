@@ -1,0 +1,6 @@
+import {db} from "@/demo/db";
+import {runDemo} from "@/services/demo-service";
+import type {DemoRole,Result} from "@/shared/demo-types";
+export async function setExamResultsPublished(schoolId:string,actorId:string,role:DemoRole,examId:string,published:boolean):Promise<Result<boolean>>{
+ return runDemo(role,"exams.publish_results",async()=>{const exam=await db.exams.get(examId);if(!exam||exam.schoolId!==schoolId||exam.status!=="scheduled")throw Error("Scheduled exam not found in this school.");const marks=await db.examMarks.where("[schoolId+examId]").equals([schoolId,examId]).toArray();if(published&&marks.some(m=>m.status!=="submitted"))throw Error("Submit and lock all marks before publishing results.");const now=new Date().toISOString();await db.exams.put({...exam,resultsPublished:published,resultsPublishedAt:published?now:undefined,resultsPublishedBy:published?actorId:undefined,updatedAt:now});await db.auditLogs.add({id:crypto.randomUUID(),schoolId,actorId,action:published?"exams.results_published":"exams.results_unpublished",entityType:"exam",entityId:examId,details:published?"Results published":"Results unpublished",createdAt:now,updatedAt:now,createdBy:actorId});return published;});
+}
