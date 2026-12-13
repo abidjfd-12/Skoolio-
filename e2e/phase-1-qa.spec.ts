@@ -240,3 +240,30 @@ test("school admin sees flagged-message administration and messaging switch",asy
  await page.setViewportSize({width:1440,height:900});await login(page,"School Administrator");await openPage(page,"Messages");
  await expect(page.getByLabel("Enable school messaging")).toBeVisible();await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
 });
+
+for (const viewport of viewports) {
+ for (const theme of themes) {
+  test(`Prompt 4 Batch 1 Library: ${viewport.name} / ${theme}`,async({page})=>{
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"Librarian");
+   if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   await openPage(page,"Library");await expect(page.getByRole("heading",{name:"Library catalogue"})).toBeVisible();
+   await expect(page.getByRole("heading",{name:"Returns & fines"})).toBeVisible();
+   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
+   const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
+  });
+  test(`Prompt 4 Batch 1 Transport: ${viewport.name} / ${theme}`,async({page})=>{
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"Transport Manager");
+   if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   await openPage(page,"Transport");await expect(page.getByRole("heading",{name:"Vehicles"})).toBeVisible();await expect(page.getByRole("heading",{name:"Routes & stops"})).toBeVisible();
+   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
+   const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
+  });
+  test(`Prompt 4 Batch 1 Inventory: ${viewport.name} / ${theme}`,async({page})=>{
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");
+   if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   await openPage(page,"Inventory & Assets");await expect(page.getByRole("heading",{name:"Immutable stock movement log"})).toBeVisible();await expect(page.getByRole("heading",{name:"Asset register"})).toBeVisible();
+   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
+   const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
+  });
+ }
+}
