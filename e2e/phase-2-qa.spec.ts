@@ -83,7 +83,7 @@ async function createAndCollectPayment(page: Page) {
   const invoiceStudent = (await page.locator(".demo-invoice-row").first().locator("strong").first().innerText()).split(" · ").slice(1).join(" · ").trim();
   expect(invoiceStudent).toBeTruthy();
   await openPage(page, "Collect Fee");
-  const studentSelect = page.getByLabel("Student");
+  const studentSelect = page.getByLabel("Student", { exact: true });
   const studentOption = await studentSelect.locator("option").evaluateAll((options, name) =>
     options.map(option => ({ value: (option as HTMLOptionElement).value, label: option.textContent ?? "" })).find(option => option.label.includes(name as string)),
     invoiceStudent,
