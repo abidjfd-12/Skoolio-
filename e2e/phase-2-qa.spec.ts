@@ -148,7 +148,6 @@ test("2B — refund request is approved only by a different authorized user", as
   page.setDefaultTimeout(10_000);
   await login(page, "Elite Public School", "Accountant");
   await createAndCollectPayment(page);
-  await openPage(page, "Collect Fee");
   const receiptInvoiceText = await page.locator(".demo-receipt-preview .demo-list-row").filter({ hasText: "Remaining" }).first().locator("span").innerText();
   const receiptInvoiceNo = receiptInvoiceText.split(" · ")[0].trim();
   await page.getByRole("tab", { name: "Refunds" }).click();
