@@ -38,9 +38,9 @@
 
 - [x] Finance and payroll demo implementation completed and merged to `main` in PR #3.
 - [x] Automated QA completed on `prompt-3-phase-2-qa`; no feature implementation was restarted or replaced.
-- [x] Type-check, lint, 80 unit tests and production build passed in GitHub Actions run #275.
-- [x] 53 Playwright E2E tests passed in run #275.
-- [x] Browser report, screenshots and traces uploaded as the [Phase 2 Playwright artifact](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767/artifacts/16658803220).
+- [x] Type-check, lint, 80 unit tests and production build passed in GitHub Actions run #287.
+- [x] 53 Playwright E2E tests passed in run #287.
+- [x] Browser report, screenshots and traces uploaded as the [Phase 2 Playwright artifact](https://github.com/abidjfd-12/Skoolio-/actions/runs/49074078037/artifacts/16659173583).
 - [x] QA PR #6 merged into `main`.
 - Scope note: browser checks use emulated Chromium viewports. No physical phone or tablet testing is claimed.
 
@@ -52,6 +52,6 @@
 - [x] 2D — Payroll core: HR preparation, separate School Owner approval, payment reference and paid-run locking across both schools. Payroll Runs and Payroll Review pass overflow and serious/critical axe checks at 390px and 1440px in light/dark themes.
 - [x] 2E — Payslips + wrap-up: teacher-only payslip scope and PDF download across both schools. My Payslips passes overflow and serious/critical axe checks at 390px and 1440px in light/dark themes.
 - [x] Required finance/payroll regression coverage: idempotent double-submitted payment, deterministic randomized payments with refund/reversal ledger reconciliation, immutable ledger, refund cap, distinct refund/payroll approvers, paid-run lock, teacher-only payslip, parent linked-child fee scope and cross-school isolation.
-- [x] Final CI run #275: 53 Playwright E2E tests passed; 80 unit tests passed; type-check, lint and production build passed. [Run #275](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767); [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767/artifacts/16658803220).
-- [x] PR #3 (Phase 2 implementation) and PR #6 (initial QA) are merged into main. PR #7 contains the follow-up responsive fee/payroll checks and mobile payroll-tab fix.
+- [x] Final CI run #275: 53 Playwright E2E tests passed; 80 unit tests passed; type-check, lint and production build passed. [Run #275](https://github.com/abidjfd-12/Skoolio-/actions/runs/49074078037); [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49073262767/artifacts/16658803220).
+- [x] PR #3 (Phase 2 implementation) and PR #6 (initial QA) are merged into main. PR #7 contains the follow-up responsive fee/payroll checks, linked-child fee scope test and mobile payroll-tab fix.
 - Certification: **verified by automated tests in CI (emulated browsers, not a physical device)**.
