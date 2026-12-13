@@ -59,7 +59,13 @@ for (const school of schools) {
     await login(page, school, "Accountant");
     await createCollectedPayment(page);
     await page.getByRole("tab", { name: "Refunds" }).click();
-    await page.getByLabel("Invoice").selectOption({ index: 1 });
+    const receiptInvoiceRow = page.locator(".demo-receipt-preview .demo-list-row").filter({ hasText: "Remaining" }).first();
+    const receiptInvoiceNo = (await receiptInvoiceRow.locator("span").innerText()).split(" · ")[0].trim();
+    const invoiceSelect = page.getByLabel("Invoice");
+    const invoiceOptions = await invoiceSelect.locator("option").allTextContents();
+    const invoiceIndex = invoiceOptions.findIndex(option => option.startsWith(receiptInvoiceNo));
+    expect(invoiceIndex).toBeGreaterThan(0);
+    await invoiceSelect.selectOption({ index: invoiceIndex });
     await page.getByLabel("Payment").selectOption({ index: 1 });
     await page.getByLabel("Refund amount (PKR)").fill("500");
     await page.getByLabel("Reason").fill("Automated QA partial refund");
@@ -128,7 +134,7 @@ for (const school of schools) {
     await logout(page);
     await login(page, school, "Teacher");
     await openPage(page, "My Payslips");
-    await expect(page.getByRole("heading", { name: "My payslips" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My payslips", exact: true })).toBeVisible();
     await expect(page.getByText("Net payable", { exact: false }).first()).toBeVisible();
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download PDF" }).first().click();
