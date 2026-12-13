@@ -31,17 +31,17 @@
 - [x] Playwright result: 15 passed, 0 failed (Chromium emulation).
 - [x] Screenshots and HTML report uploaded as artifact [phase-1-playwright-report-and-screenshots](https://github.com/abidjfd-12/Skoolio-/actions/runs/48936653753).
 - [x] Automated certification: "Phase 1 verified by automated mobile-viewport, accessibility and smoke tests in CI (emulated browsers, not a physical device)".
-- [ ] Phase 1 QA PR and merge: pending.
+- [x] Phase 1 QA PR and merge: PR #2 merged to `main`.
 - Known scope note: CI uses emulated Chromium viewports; it does not test a physical device.
 
 ## Prompt 3 — Phase 2
 
 - [x] Finance and payroll demo implementation completed and merged to `main` in PR #3.
 - [x] Automated QA completed on `prompt-3-phase-2-qa`; no feature implementation was restarted or replaced.
-- [x] Type-check, lint, 78 unit tests and production build passed in GitHub Actions run #241.
-- [x] 37 Playwright E2E tests passed in run #241.
-- [x] Browser report, screenshots and traces uploaded as a workflow artifact.
-- [x] QA PR #6 opened against `main`; the PR is open and awaiting merge.
+- [x] Type-check, lint, 79 unit tests and production build passed in GitHub Actions run #257.
+- [x] 37 Playwright E2E tests passed in run #257.
+- [x] Browser report, screenshots and traces uploaded as the [Phase 2 Playwright artifact](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
+- [x] QA PR #6 merged into `main`.
 - Scope note: browser checks use emulated Chromium viewports. No physical phone or tablet testing is claimed.
 
 ## Prompt 3 — Phase 2 automated QA
@@ -52,6 +52,7 @@
 - [x] 2D — Payroll core: HR payroll preparation, separate School Owner approval, payment reference and paid-run locking in both schools.
 - [x] 2E — Payslips + wrap-up: Teacher portal own-payslip scope and PDF download in both schools.
 - [x] Responsive overflow and axe accessibility checks are included in the browser matrix.
-- [x] CI run #247: 37 Playwright E2E tests passed; 79 unit tests passed; type-check, lint and production build passed. Added deterministic randomized partial-payment, refund and reversal reconciliation coverage; payment and reversal ledger signs are normalized when independently summing balances.
-- [x] Final QA PR opened: #6 (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
+- [x] CI run #257: 37 Playwright E2E tests passed; 79 unit tests passed; type-check, lint and production build passed. Added deterministic randomized partial-payment, refund and reversal reconciliation coverage; the test compares service balances against the shared ledger calculator and verifies entries for the test's own payment IDs.
+- [x] Phase 2 Playwright artifact: [report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49071569988/artifacts/16658248215).
+- [x] Final QA PR #6 merged into `main` (`test(qa): certify Prompt 3 Phase 2 finance and payroll workflows`).
 - Functional test evidence in `src/demo/finance.test.ts`, `src/demo/payroll.test.ts` and related shared tests covers duplicate payment idempotency, immutable ledger entries, refund caps and separate approvers, payroll separation/locking, teacher-only payslip scope, reminder deduplication and two-school isolation.
