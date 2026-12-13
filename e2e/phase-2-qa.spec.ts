@@ -18,11 +18,6 @@ async function login(page: Page, schoolName: string, role: string) {
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
-async function signOut(page: Page) {
-  await page.locator(".demo-signout").click();
-  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
-}
-
 async function openPage(page: Page, name: string) {
   const mobileTabs = page.locator(".demo-mobile-tabs");
   if (await mobileTabs.isVisible()) {
@@ -83,12 +78,22 @@ async function createAndCollectPayment(page: Page) {
   await page.getByLabel("Due date").fill(dueDate);
   await page.getByRole("button", { name: "Generate invoices" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
+  const invoiceStudent = (await page.locator(".demo-invoice-row").first().locator("strong").innerText()).split(" · ").slice(1).join(" · ").trim();
+  expect(invoiceStudent).toBeTruthy();
   await openPage(page, "Collect Fee");
-  await page.locator(".demo-finance .demo-form-grid select").first().selectOption({ index: 1 });
+  const studentSelect = page.getByLabel("Student");
+  const studentOption = await studentSelect.locator("option").evaluateAll((options, name) =>
+    options.map(option => ({ value: (option as HTMLOptionElement).value, label: option.textContent ?? "" })).find(option => option.label.includes(name as string)),
+    invoiceStudent,
+  );
+  expect(studentOption, `student for generated invoice: ${invoiceStudent}`).toBeTruthy();
+  await studentSelect.selectOption(studentOption!.value);
   const auto = page.getByLabel("Apply to oldest outstanding invoices automatically");
   if (!(await auto.isChecked())) await auto.check();
   await page.getByLabel("Amount (PKR)", { exact: true }).fill("5000");
-  await page.getByRole("button", { name: "Confirm payment" }).click();
+  const confirmPayment = page.getByRole("button", { name: "Confirm payment" });
+  await expect(confirmPayment).toBeEnabled();
+  await confirmPayment.click();
   await expect(page.locator(".demo-receipt-preview")).toBeVisible();
 }
 
