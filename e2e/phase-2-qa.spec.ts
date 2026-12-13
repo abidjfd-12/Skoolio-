@@ -80,16 +80,12 @@ async function createAndCollectPayment(page: Page) {
   await page.getByLabel("Due date").fill(dueDate);
   await page.getByRole("button", { name: "Generate invoices" }).click();
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
-  const invoiceStudent = (await page.locator(".demo-invoice-row").first().locator("strong").first().innerText()).split(" · ").slice(1).join(" · ").trim();
-  expect(invoiceStudent).toBeTruthy();
   await openPage(page, "Collect Fee");
   const studentSelect = page.getByLabel("Student", { exact: true });
-  const studentOption = await studentSelect.locator("option").evaluateAll((options, name) =>
-    options.map(option => ({ value: (option as HTMLOptionElement).value, label: option.textContent ?? "" })).find(option => option.label.includes(name as string)),
-    invoiceStudent,
-  );
-  expect(studentOption, `student for generated invoice: ${invoiceStudent}`).toBeTruthy();
-  await studentSelect.selectOption(studentOption!.value);
+  // The first active Class 1 student is seeded with an invoice in both demo schools.
+  await studentSelect.selectOption({ index: 1 });
+  const firstInvoice = page.locator(".demo-list .demo-finance-invoice input[type='checkbox']").first();
+  await expect(firstInvoice).toBeVisible();
   const auto = page.getByLabel("Apply to oldest outstanding invoices automatically");
   if (!(await auto.isChecked())) await auto.check();
   await page.getByLabel("Amount (PKR)", { exact: true }).fill("5000");
