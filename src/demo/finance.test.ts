@@ -121,3 +121,18 @@ describe("ledger reconciliation under mixed payment activity",()=>{
   expect(balance.refundedPaisa).toBeGreaterThanOrEqual(refundAmount);
  });
 });
+
+describe("parent fee statement isolation",()=>{
+ it("shows only linked children's invoices and never another school's fees",async()=>{
+  await invoiceFor();
+  const parentFees=await listFees("school-elite","demo-user-parent","parent");
+  expect(parentFees.students).toHaveLength(1);
+  expect(parentFees.invoices.length).toBeGreaterThan(0);
+  expect(parentFees.invoices.every(invoice=>invoice.studentId===parentFees.students[0].id)).toBe(true);
+  const schoolInvoices=await db.feeInvoices.where("schoolId").equals("school-elite").toArray();
+  expect(schoolInvoices.some(invoice=>invoice.studentId!==parentFees.students[0].id)).toBe(true);
+  const otherSchoolFees=await listFees("school-noor","demo-user-parent","parent");
+  expect(otherSchoolFees.invoices).toHaveLength(0);
+  expect(otherSchoolFees.lines).toHaveLength(0);
+ });
+});
