@@ -197,3 +197,23 @@ test("accountant invoice generation does not duplicate invoices when repeated", 
   await expect(page.locator(".demo-notice")).toContainText("Invoice generation complete");
   expect(await invoices.count()).toBe(afterFirst);
 });
+
+for (const role of ["Student","Parent"]) {
+ for (const viewport of viewports) {
+  for (const theme of themes) {
+   test(`Prompt 4 self-service portal: ${role} / ${viewport.name} / ${theme}`,async({page})=>{
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await login(page,role);
+    if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+    await openPage(page,"My Portal");
+    await expect(page.getByRole("heading",{name:role==="Parent"?"Muhammad Ibrahim":"Muhammad Ibrahim",exact:true})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Published examination results"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Fee vouchers & payment status"})).toBeVisible();
+    const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+    expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical").map(v=>v.id)).toEqual([]);
+    const dims=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth}));
+    expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth+1);
+   });
+  }
+ }
+}

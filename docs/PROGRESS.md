@@ -62,7 +62,7 @@
 - [ ] 1A — Exams engine: exam terms/schedules and responsive marks-entry UI exist; teacher assignment checks, absent/exempt, maximum-mark validation, draft/submit lock and audited correction exist. CI and additional edge-case coverage remain unverified.
 - [ ] 1B — Results: totals, percentage, grade/GPA, pass/fail and tied ranks plus publish/unpublish exist. Parent/student published-only visibility and downloadable report-card PDF remain incomplete.
 - [ ] 1C — Calendar: events/holidays, audience filtering, reminders and attendance holiday blocking exist. PTM booking, exam-date auto-feed, timetable holiday exceptions and full tests remain incomplete.
-- [x] 1D — Parent & Student self-service: linked-child/self-scoped dashboard service, published-only results, linked fee invoices, attendance, homework/materials, timetable, and leave request/approval flow added. Messaging is not implemented.
-- [ ] 1E — Phase 1 browser QA: responsive/theme/axe matrix and required smoke scenarios still being added and are not CI-verified.
-- [x] 1D checkpoint committed individually.
+- [x] 1D — Parent & Student self-service: linked-child/self-scoped dashboard service, published-only results, linked fee invoices, attendance, homework/materials, timetable, and leave request/approval flow added. School leadership can approve/reject leave; approval updates attendance and writes an audit record. Messaging is not implemented.
+- [x] 1E — Added parent/student portal viewport and theme browser matrix plus service-level scope, unpublished-result, leave-attendance/audit and unassigned-teacher regression tests. CI verification pending.
+- [x] 1D checkpoint commit: `a5becc8` (self-service and scoped leave workflow).
 - [ ] Final CI verification pending. No green status is claimed before the exact final commit passes.

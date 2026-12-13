@@ -2,7 +2,6 @@ import {z} from "zod";
 import {db,newId} from "@/demo/db";
 import {runDemo} from "@/services/demo-service";
 import type {DemoRole} from "@/shared/demo-types";
-import type {StudentRecord} from "@/shared/phase2-types";
 import type {StudentLeaveRequest} from "@/shared/student-portal-types";
 const now=()=>new Date().toISOString();
 const schema=z.object({studentId:z.string(),startDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),endDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),reason:z.string().trim().min(5).max(500)}).refine(v=>v.endDate>=v.startDate,{message:"End date must be on or after start date."});
@@ -40,4 +39,9 @@ export async function decideStudentLeave(schoolId:string,actorId:string,role:Dem
  if(approve){for(let d=row.startDate;d<=row.endDate;){const holiday=await db.events.where("schoolId").equals(schoolId).filter(e=>e.eventType==="holiday"&&e.status==="scheduled"&&e.startDate<=d&&e.endDate>=d).first();if(!holiday){const old=await db.attendance.where("[schoolId+studentId+date]").equals([schoolId,row.studentId,d]).first();if(old)await db.attendance.update(old.id,{status:"leave",note:"Approved student leave",updatedAt:stamp});else await db.attendance.add({id:newId(),schoolId,studentId:row.studentId,sessionId:row.sessionId,classId:row.classId,sectionId:row.sectionId,date:d,status:"leave",note:"Approved student leave",markedBy:actorId,createdAt:stamp,updatedAt:stamp,createdBy:actorId});}const dt=new Date(d+"T12:00:00Z");dt.setUTCDate(dt.getUTCDate()+1);d=dt.toISOString().slice(0,10);}}
  await db.studentLeaves.put(next);await db.auditLogs.add({id:newId(),schoolId,actorId,action:approve?"attendance.student_leave_approved":"attendance.student_leave_rejected",entityType:"student_leave",entityId:id,details:row.reason,createdAt:stamp,updatedAt:stamp,createdBy:actorId});return{ok:true as const,data:next};
  }catch(e){return{ok:false as const,error:{code:"INVALID_OPERATION" as const,message:e instanceof Error?e.message:"Leave decision failed."}};}
+}
+
+export async function listPendingStudentLeaves(schoolId:string,role:DemoRole){
+ if(!["school_owner","principal","school_admin"].includes(role))return [];
+ return db.studentLeaves.where("schoolId").equals(schoolId).filter(x=>x.status==="pending").toArray();
 }
