@@ -296,6 +296,10 @@ for(const viewport of [{name:"mobile",width:390,height:844},{name:"desktop",widt
 test("plan gating removes disabled module navigation and suspension shows only status",async({page})=>{
  await page.setViewportSize({width:1440,height:900});await platformLogin(page);
  await page.getByLabel("Plan for Elite Public School, Quetta").selectOption("starter");
+ await page.locator(".demo-signout").click();await login(page,"School Owner");
+ await expect(page.locator(".demo-nav").getByRole("button",{name:"Library"})).toHaveCount(0);
+ await expect(page.locator(".demo-nav").getByRole("button",{name:"Fees"})).toBeVisible();
+ await page.locator(".demo-signout").click();await platformLogin(page);
  await page.locator(".demo-list-row").filter({hasText:"Elite Public School, Quetta"}).getByRole("button",{name:"Suspend"}).click();
  await page.locator(".demo-signout").click();await login(page,"School Owner");
  await expect(page.getByRole("heading",{name:"School workspace suspended"})).toBeVisible();
