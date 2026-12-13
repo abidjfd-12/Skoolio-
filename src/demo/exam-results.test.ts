@@ -21,3 +21,13 @@ describe("term-wide results",()=>{it("aggregates multiple assessments into a cum
  const rows=calculateExamResults([first,second],[{...mark("m1","student-1",80),examId:"term-exam-1"},{...mark("m2","student-1",90),examId:"term-exam-2"}],[{label:"A",min:80,max:100}],{A:4});
  expect(rows).toHaveLength(1);expect(rows[0]).toMatchObject({studentId:"student-1",total:170,max:200,percentage:85,grade:"A",gpa:4,subjects:2,rank:1});
 });});
+
+describe("school GPA scale settings",()=>{it("allows a school owner to save validated grade points and blocks a teacher",async()=>{
+ await import("fake-indexeddb/auto");
+ const {db,seedDemoData}=await import("@/demo/db");const {saveExamGpaScale}=await import("@/services/exam-results-service");
+ await db.delete();await db.open();await seedDemoData();
+ const saved=await saveExamGpaScale("school-elite","demo-user-school_owner","school_owner",{"A+":4,"A":3.7,"F":0});
+ expect(saved.ok).toBe(true);if(saved.ok)expect(saved.data.A).toBe(3.7);
+ const settings=await db.settings.where("schoolId").equals("school-elite").first();expect(settings?.gpaScale).toEqual({"A+":4,"A":3.7,"F":0});
+ const denied=await saveExamGpaScale("school-elite","demo-user-teacher","teacher",{"A":4});expect(denied.ok).toBe(false);
+});});
