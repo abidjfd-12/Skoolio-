@@ -127,4 +127,4 @@ Implementation branch: prompt-4-phase-1 · PR #8
 - **Certification:** verified by automated tests in CI (emulated browsers, not a physical device).
 - This remains a browser-only IndexedDB demo. No real backend, production authentication, email, SMS, WhatsApp or payment gateway is connected; external integrations remain not configured.
 
-**Phase 1 status: DONE.** PR #8 is the delivery PR; merge status is tracked in docs/PROGRESS.md.
+**Phase 1 status: DONE.** PR #8 contains the complete Phase 1 delivery.
