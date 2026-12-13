@@ -1,5 +1,5 @@
 import { useMemo,useState } from "react";
-import { Card,Button,Input,Select,StatusChip } from "@/components/ui";
+import { Card,Button,Input,Select } from "@/components/ui";
 import type { DemoRole } from "@/shared/demo-types";
 import type { TimetablePeriod,TimetableSettingsRecord,TimetableSlot,RoomRecord } from "@/shared/timetable-types";
 import type { Weekday } from "@/shared/timetable";
