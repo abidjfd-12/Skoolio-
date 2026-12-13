@@ -72,3 +72,24 @@ Implementation branch: prompt-4-phase-1 · delivery PR: #8
 - Certification: **verified by automated tests in CI (emulated browsers, not a physical device)**.
 - Scope note: this is still the local IndexedDB browser demo, not production authentication or server-side authorization. Real email, SMS, WhatsApp and payment gateways are not configured.
 
+
+## Prompt 4 — Phase 2 (implementation complete; final CI pending)
+
+Branch: `prompt-4-phase-2`, based on `main` at the start of this phase.
+
+### Batch 1
+- [x] 2A — Library: Librarian-only catalog and circulation; active enrollment validation; transactional copy limits; late-return fine posts one fee invoice, invoice line and immutable finance-ledger charge keyed by loan ID. Unit and responsive Playwright coverage added.
+- [x] 2B — Transport: school-scoped vehicles, routes, stops and student assignments; transactional capacity across all routes sharing a vehicle. Unit and responsive Playwright coverage added.
+- [x] 2C — Inventory & Assets: append-only stock movements, derived stock totals, negative-stock rejection and asset register. Unit and responsive Playwright coverage added.
+
+### Batch 2
+- [x] 2D — Communication: audience-scoped in-app announcements; Email, SMS and WhatsApp are explicitly Not configured and disabled. Unit and responsive Playwright coverage added.
+- [x] 2E — Reports & Analytics: school-scoped aggregates and CSV export, with role/tenant checks. Unit and responsive Playwright coverage added.
+- [x] 2F — Super Admin & SaaS demo: Starter/Growth/Pro plans, module entitlements, suspension status-only screen and owner-approved time-boxed read-only support grants. Unit and responsive Playwright coverage added.
+
+### Batch 3
+- [x] 2G implementation: legacy prompt placeholders and redundant demo badges removed; `docs/DEMO_WALKTHROUGH.md`, `docs/MODULE_STATUS.md`, `docs/REAL_BACKEND_MAP.md` created; full 11 school roles plus Platform Super Admin receive mobile/desktop, light/dark axe smoke coverage.
+- [ ] Final CI certification on the final branch commit, update this file with exact test totals and green run link, open/merge PR and verify main CI.
+
+### CI remediation log
+- Earlier batch runs exposed an unused import in PlatformPage, duplicate platform table declarations in Dexie, an unused TimetablePage import and an invalid asset purchase-date regex. Each issue was read from its CI job log and corrected in a targeted follow-up commit. These earlier red runs are not certification; only the final green run on the exact final commit will certify this phase.
