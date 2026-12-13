@@ -58,7 +58,7 @@ function DemoExperience(){
  const {hasPermission:can}=usePermissions(role);
  const schoolId=session?.schoolId??"";
  const mutations=useDemoMutations(schoolId,session?.userId??"",role);
- useEffect(()=>{if(session&&!session.schoolId){validatePlatformDemoUser(session.userId).then(valid=>{if(!valid){localStorage.removeItem(sessionKey);setSession(null);}});}},[session]);
+ useEffect(()=>{if(session&&!session.schoolId){setPage("Platform");validatePlatformDemoUser(session.userId).then(valid=>{if(!valid){localStorage.removeItem(sessionKey);setSession(null);}});}},[session]);
  useEffect(()=>{let active=true;if(!session?.schoolId){setSubscription(null);setPlanReady(true);return()=>{active=false;};}setPlanReady(false);getSchoolSubscription(session.schoolId).then(value=>{if(active){setSubscription(value);setPlanReady(true);}});return()=>{active=false;};},[session?.schoolId]);
  const signOut=()=>{localStorage.removeItem(sessionKey);setSession(null);setPage("Overview");};
  const switchSchool=async(nextId:string)=>{if(!session)return;const valid=await switchDemoSchool(session.userId,nextId);if(!valid){setNotice("This account has no active membership in that school.");return;}const next={...session,schoolId:nextId};localStorage.setItem(sessionKey,JSON.stringify(next));setSession(next);setPage("Overview");};
