@@ -1,4 +1,7 @@
-import {describe,it,expect} from "vitest";
+import "fake-indexeddb/auto";
+import {describe,it,expect,beforeEach} from "vitest";
+import {db,seedDemoData} from "@/demo/db";
+import {saveExamGpaScale} from "@/services/exam-results-service";
 import {calculateExamResults} from "@/shared/exam-results";
 import type {ExamRecord,ExamMark} from "@/shared/exams-types";
 const baseExam=(id:string):ExamRecord=>({...base,id});
@@ -22,10 +25,8 @@ describe("term-wide results",()=>{it("aggregates multiple assessments into a cum
  expect(rows).toHaveLength(1);expect(rows[0]).toMatchObject({studentId:"student-1",total:170,max:200,percentage:85,grade:"A",gpa:4,subjects:2,rank:1});
 });});
 
+beforeEach(async()=>{await db.delete();await db.open();await seedDemoData();});
 describe("school GPA scale settings",()=>{it("allows a school owner to save validated grade points and blocks a teacher",async()=>{
- await import("fake-indexeddb/auto");
- const {db,seedDemoData}=await import("@/demo/db");const {saveExamGpaScale}=await import("@/services/exam-results-service");
- await db.delete();await db.open();await seedDemoData();
  const saved=await saveExamGpaScale("school-elite","demo-user-school_owner","school_owner",{"A+":4,"A":3.7,"F":0});
  expect(saved.ok).toBe(true);if(saved.ok)expect(saved.data.A).toBe(3.7);
  const settings=await db.settings.where("schoolId").equals("school-elite").first();expect(settings?.gpaScale).toEqual({"A+":4,"A":3.7,"F":0});
