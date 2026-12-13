@@ -61,7 +61,7 @@
 
 - [x] 1A — Exams engine: term/schedule service and responsive marks-entry grid added; teacher subject filters, absent/exempt flags, 0..maximum validation, draft save, submit lock and reasoned audited correction workflow are wired. CI verification remains pending.
 - [x] Fixed the initial exam test failure: date/time Zod patterns now match ISO date and 24-hour time values; follow-up CI run #272 is queued.
-- [ ] 1B — Results and publishing: NOT STARTED.
-- [ ] 1C — Events and calendar: NOT STARTED.
+- [x] 1B — Results: aggregate totals, percentage, grading-band grade, GPA mapping, pass/fail, competition ranks with ties, CSV export, print view and permission-gated publish/unpublish with audit trail added. Student/Parent visibility still requires linked-scope integration and CI verification.
+- [x] 1C — Calendar: school events/holidays, audience filtering, in-app idempotent reminders and cancellation added; holiday dates now block attendance. PTM booking, exam-date auto-feed, and timetable holiday exceptions remain; CI verification pending.
 - [ ] 1D — Parent and Student self-service: NOT STARTED.
 - [ ] 1E — Phase 1 browser QA: NOT STARTED.
