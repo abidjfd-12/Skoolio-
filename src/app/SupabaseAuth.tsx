@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 type Screen = "login" | "register" | "forgot" | "reset" | "verify" | "status";
@@ -11,12 +12,12 @@ export default function SupabaseAuth(){
   const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [memberships,setMemberships]=useState<Membership[]>([]);
   const supabase=getSupabaseClient();
 
-  async function loadMemberships(){
+  const loadMemberships=useCallback(async()=>{
     const {data,error}=await supabase.rpc("get_my_memberships");
     if(error){setError(error.message);return;}
     const rows=(data??[]) as Membership[]; setMemberships(rows); setScreen(rows.length?"status":"register");
-  }
-  async function finishRegistration(user:any){
+  },[supabase]);
+  const finishRegistration=useCallback(async(user:User)=>{
     const meta=user?.user_metadata??{};
     if(meta.skoolio_school_name&&meta.skoolio_school_slug){
       const {error}=await supabase.rpc("register_school",{p_name:meta.skoolio_school_name,p_slug:meta.skoolio_school_slug,p_email:user.email??null,p_phone:meta.skoolio_phone??null,p_address:meta.skoolio_address??null});
@@ -24,7 +25,7 @@ export default function SupabaseAuth(){
       await supabase.auth.updateUser({data:{skoolio_school_name:null,skoolio_school_slug:null,skoolio_phone:null,skoolio_address:null}});
     }
     await loadMemberships();
-  }
+  },[loadMemberships,supabase]);
   useEffect(()=>{
     let active=true;
     supabase.auth.getUser().then(({data})=>{if(active&&data.user)void finishRegistration(data.user);});
@@ -69,7 +70,7 @@ export default function SupabaseAuth(){
       {error&&<p role="alert" className="status-chip status-error">⚠ {error}</p>}
       {message&&<p role="status" className="status-chip status-pending">ⓘ {message}</p>}
       {screen==="status"? <div className="card">
-        {memberships.map(m=><div key={m.school_id} style={{padding:"12px 0",borderBottom:"1px solid var(--border)"}}><strong>{m.school_name}</strong><p className="muted">{m.school_status==="pending"?"Awaiting approval":m.school_status==="suspended"?"School suspended":m.school_status==="rejected"?"Registration rejected":"Approved"} · {m.role_key.replaceAll("_"," ")}</p></div>)}
+        {memberships.map(m=><div key={m.school_id} style={{padding:"12px 0",borderBottom:"1px solid var(--border)"}}><strong>{m.school_name}</strong><p className="muted">{m.membership_status==="suspended"?"Membership suspended":m.school_status==="pending"?"Awaiting approval":m.school_status==="suspended"?"School suspended":m.school_status==="rejected"?"Registration rejected":"Approved"} · {m.role_key.replaceAll("_"," ")}</p></div>)}
         {pending&&<p>Your registration is awaiting Platform Super Admin approval. School data remains unavailable.</p>}
         {suspended&&<p>This school is suspended. Only the status page is available.</p>}
         {rejected&&<p>This registration was rejected. Contact the platform team for the recorded reason.</p>}
@@ -84,7 +85,7 @@ export default function SupabaseAuth(){
           {(screen==="register"||screen==="forgot"||screen==="reset")&&<button type="button" className="icon-button" onClick={()=>setScreen("login")}>Back to login</button>}
         </div>
       </form>}
-      <p className="muted" style={{fontSize:12,marginTop:20}}>Demo mode remains available by setting VITE_DATA_MODE=demo. Supabase mode never mixes demo school records with real school data.</p>
+      <p className="muted" style={{fontSize:12,marginTop:20}}>Modules not migrated to the real backend will show demo-only data with a clear label in their portal. Demo mode remains available by setting VITE_DATA_MODE=demo. Supabase mode never mixes demo school records with real school data.</p>
     </section>
   </main>;
 }
