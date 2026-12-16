@@ -36,7 +36,7 @@ export default function SupabaseAuth(){
       if(event==="PASSWORD_RECOVERY")setScreen("reset");
     });
     return ()=>{active=false;subscription.unsubscribe();};
-  },[]);
+  },[finishRegistration,supabase]);
 
   async function submit(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();setBusy(true);setError("");setMessage("");
