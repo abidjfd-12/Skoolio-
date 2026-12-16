@@ -96,3 +96,33 @@ Branch: `prompt-4-phase-2`, based on `main` at the start of this phase.
 
 ### CI remediation log
 - Earlier batch runs exposed an unused import in PlatformPage, duplicate platform table declarations in Dexie, an unused TimetablePage import and an invalid asset purchase-date regex. Each issue was read from its CI job log and corrected in a targeted follow-up commit. These earlier red runs are not certification; only the final green run on the exact final commit will certify this phase.
+
+
+## Prompt 5 — Phase 1 — DONE
+
+### Task report
+- [x] **Task 1 — Supabase foundation:** CLI v3 local configuration, versioned migrations, typed Supabase client, checked-in Database type contract, CI-generated Supabase types artifact and schema drift checks. `VITE_DATA_MODE=demo` remains the default. A shared `PlatformRepository` interface now has Dexie and Supabase adapters behind the same factory.
+- [x] **Task 2 — Core schema and RLS:** 12 core tables created: profiles, schools, school_settings, branches, platform_admins, roles, permissions, role_permissions, memberships, invitations, support_access_grants and audit_logs. RLS is enabled on every table. Profiles have self-only policies. All tenant tables remain deny-by-default in Phase 1; Phase 2 must add active-school and live-permission policies before tenant records become readable.
+- [x] **Task 3 — System roles and permission catalog:** 11 school system roles seeded; Platform Super Admin remains a separate `platform_admins` row. 217 permission keys and 471 role-permission assignments are generated from `src/shared/permissions.ts`. CI regenerates the seed and migration and fails on drift.
+- [x] **Task 4 — Registration and platform onboarding:** transactional `register_school` creates pending school, PK/PKR/en-PK/English/Asia-Karachi settings, Main branch, owner membership and audit record. `list_pending_schools`, `approve_school`, `reject_school`, `get_my_school_status` and `get_my_memberships` are installed and audited where decisions mutate state.
+- [x] **Task 5 — Supabase authentication UI:** themed responsive Login, Register School, Verify Email notice, Forgot Password, Reset Password and pending/suspended/rejected status states. Session persistence/auto-refresh, auth state subscription and logout are wired. Production email delivery is explicitly not claimed and remains deferred to Prompt 9.
+- [x] **Task 6 — pgTAP:** 29 assertions across 2 SQL test files passed, covering core tables/RLS, role and permission seed, auth profile creation, registration defaults, owner membership, status lookup, invalid slug rejection, platform approval/rejection and audit records.
+- [x] **Task 7 — Documentation:** `docs/schema.md`, `docs/SUPABASE_SETUP.md`, `docs/REAL_BACKEND_MAP.md`, `docs/permission-matrix.md`, README, `.env.example` and `docs/PROGRESS.md` updated.
+- [x] **Task 8 — Supabase-mode Playwright smoke:** CI local stack completed school registration, platform-admin approval and owner login. Service-role key was used only by the CI test process and the browser-bundle secret check passed.
+
+### Final Phase 1 CI
+- **Latest push CI run #498:** SUCCESS — [GitHub Actions run](https://github.com/abidjfd-12/Skoolio-/actions/runs/49758587226), commit `a527f98b807e49a6448e9d11c4ec2332429c01a0`. PR-triggered checks are running against the same head.
+- **pgTAP:** 29 passed.
+- **Vitest:** 27 files, 113 tests passed.
+- **Demo Playwright:** 153 passed; the Supabase-only spec is intentionally skipped in demo mode.
+- **Supabase Playwright:** 1 registration/approval/owner-login smoke test passed.
+- **Type-check, lint, build, generated type drift, permission-seed drift and service-role bundle check:** passed.
+- Earlier CI remediation is preserved in the run history. Initial package JSON, CLI flag and auth TOML issues were fixed; no failing test was deleted or weakened.
+- Prompt 4 PR #9 remains merged. Main CI run #468 was green before this phase. Phase 1 PR #10 is open: [feat(backend): supabase schema, auth, tenancy, school registration](https://github.com/abidjfd-12/Skoolio-/pull/10). Merge only after all PR checks are green; then confirm main CI.
+- **Phase 2 has not started.** Do not begin Prompt 6.
+
+### Owner actions later
+- No hosted Supabase project or credentials are required for this verified local phase.
+- When ready to host, create a Supabase Free project, run the documented migration/seed-generation workflow, configure only the project URL and publishable key, and execute the one-time platform-admin bootstrap SQL in `docs/SUPABASE_SETUP.md`.
+- Tenant RLS allow policies, live permission helpers, invitations, custom role escalation protection, support access, immutable audit enforcement and tenant module repositories remain Phase 2 or later work.
+- No email provider, SMS, WhatsApp, payment gateway, calendar sync or other external integration is configured.

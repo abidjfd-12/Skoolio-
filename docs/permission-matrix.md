@@ -41,3 +41,6 @@ Custom demo roles are stored as school-scoped role records. Creation rejects any
 - School Owner, Principal and School Administrator can manage the school-level messaging switch and view flagged conversation threads. Other roles receive no flagged-thread results.
 - Messaging setting changes, conversation creation/replies and parent reports create school-scoped audit entries.
 - These are browser-demo checks only. Production must enforce participant identity, role permissions, tenant isolation and audit integrity on the server/database.
+
+
+> SQL seed note: `supabase/seed/permissions.sql` and the hosted system-role/permission seed migration are generated from `src/shared/permissions.ts` by `scripts/generate-permission-seed.mjs`. CI regenerates both and fails if either committed output drifts.

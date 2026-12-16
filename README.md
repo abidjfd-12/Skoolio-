@@ -147,3 +147,11 @@ Implementation branch: `prompt-4-phase-2`. The delivery covers Library, Transpor
 - Suspended schools receive only the suspension status screen; plan module entitlements filter the workspace navigation.
 - Detailed role/module status, demo steps and the production-backend migration map are in `docs/MODULE_STATUS.md`, `docs/DEMO_WALKTHROUGH.md` and `docs/REAL_BACKEND_MAP.md`.
 - **No external integration is connected.** This is IndexedDB demo behavior, not production server-side security.
+
+
+## Prompt 5 — Phase 1 complete
+- Supabase local-stack schema, Auth, school registration/approval RPCs, 11 system roles, 217 permissions and the platform-core Dexie/Supabase repository boundary are implemented.
+- RLS is enabled on every core table; tenant access remains deny-by-default until Phase 2 live-permission policies are installed.
+- `VITE_DATA_MODE=demo` remains the default and the existing IndexedDB demo remains operational.
+- CI verifies 29 pgTAP assertions, 153 demo Playwright tests, one Supabase registration/approval smoke test, generated type/permission drift and absence of service-role credentials in the browser bundle.
+- Hosted Supabase is optional until owner setup. Production email and all external integrations remain unconfigured; no integrations exist.

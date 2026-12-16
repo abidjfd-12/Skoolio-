@@ -33,7 +33,7 @@ jobs:
 
   e2e:
     name: Playwright mobile, accessibility and workflow QA
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -60,3 +60,72 @@ jobs:
             test-results/
           if-no-files-found: warn
           retention-days: 14
+  db:
+    name: Supabase local database, migrations and pgTAP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies for permission seed generator
+        run: npm install --no-audit --no-fund
+      - name: Generate permission seed from demo source
+        run: |
+          npm run db:permissions:generate
+          git diff --exit-code -- supabase/seed/permissions.sql supabase/migrations/20261216140000_seed_system_roles_permissions.sql
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start local Supabase stack
+        run: supabase start
+      - name: Apply all migrations and seed data
+        run: supabase db reset
+      - name: Run pgTAP database tests
+        run: supabase test db
+      - name: Generate database types and verify core schema surface
+        run: |
+          supabase gen types typescript > /tmp/skoolio-database.types.ts
+          for table in profiles schools school_settings branches platform_admins roles permissions role_permissions memberships invitations support_access_grants audit_logs; do
+            grep -q "$table" /tmp/skoolio-database.types.ts
+          done
+          test -s /tmp/skoolio-database.types.ts
+          node scripts/check-database-type-drift.mjs /tmp/skoolio-database.types.ts
+      - name: Upload generated Supabase database types
+        uses: actions/upload-artifact@v4
+        with:
+          name: skoolio-supabase-generated-types
+          path: /tmp/skoolio-database.types.ts
+          retention-days: 7
+      - name: Install Chromium for Supabase-mode smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Export local Supabase test credentials
+        shell: bash
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a
+          source /tmp/supabase.env
+          set +a
+          if [ -z "$API_URL" ] || [ -z "$PUBLISHABLE_KEY" ] || [ -z "$SERVICE_ROLE_KEY" ]; then
+            echo "Local Supabase status did not return the required API and test keys."
+            exit 1
+          fi
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "VITE_DATA_MODE=supabase"
+            echo "VITE_SUPABASE_URL=$API_URL"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Build Supabase-mode app
+        run: npm run build
+      - name: Run school registration and approval smoke test
+        run: npm run test:e2e -- e2e/supabase-registration.spec.ts
+      - name: Ensure service-role credentials are absent from browser bundle
+        run: |
+          if grep -R -F "$SUPABASE_SERVICE_ROLE_KEY" dist; then
+            echo "A server-only credential marker was found in the browser bundle."
+            exit 1
+          fi

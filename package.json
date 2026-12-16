@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db:permissions:generate": "node scripts/generate-permission-seed.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "type-check": "tsc -b --pretty",
@@ -29,7 +30,8 @@
     "zod": "^3.23.8",
     "zustand": "^5.0.2",
     "dexie": "^4.0.8",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "@supabase/supabase-js": "^2.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

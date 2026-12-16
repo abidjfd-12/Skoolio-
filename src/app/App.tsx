@@ -1,2 +1,4 @@
 import DemoExperience from "./DemoExperience";
-export default function App(){return <DemoExperience/>;}
+import SupabaseAuth from "./SupabaseAuth";
+import { getDataMode } from "@/lib/data-mode";
+export default function App(){return getDataMode()==="supabase"?<SupabaseAuth/>:<DemoExperience/>;}
