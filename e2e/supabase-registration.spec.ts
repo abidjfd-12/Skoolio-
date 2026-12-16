@@ -26,6 +26,7 @@ async function serviceRequest(path: string, method: string, body?: unknown) {
 }
 
 test("register school, approve as platform admin, then sign in as owner", async ({ page }) => {
+  test.skip(!serviceRoleKey, "Runs only in the local Supabase CI job.");
   expect(url).toContain("127.0.0.1");
   expect(serviceRoleKey).toBeTruthy();
 
