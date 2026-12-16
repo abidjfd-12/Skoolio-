@@ -98,17 +98,21 @@ jobs:
       - name: Export local Supabase test credentials
         shell: bash
         run: |
-          supabase start --output-format json > /tmp/supabase-start.json
-          node <<'NODE'
-          const fs = require("node:fs");
-          const { env } = JSON.parse(fs.readFileSync("/tmp/supabase-start.json", "utf8"));
-          for (const key of ["API_URL", "PUBLISHABLE_KEY", "SERVICE_ROLE_KEY"]) {
-            if (!env?.[key]) throw new Error(`Local Supabase output is missing ${key}`);
-          }
-          console.log(`::add-mask::${env.SERVICE_ROLE_KEY}`);
-          fs.appendFileSync(process.env.GITHUB_ENV,
-            `VITE_DATA_MODE=supabase\nVITE_SUPABASE_URL=${env.API_URL}\nVITE_SUPABASE_PUBLISHABLE_KEY=${env.PUBLISHABLE_KEY}\nSUPABASE_SERVICE_ROLE_KEY=${env.SERVICE_ROLE_KEY}\n`);
-          NODE
+          supabase status -o env > /tmp/supabase.env
+          set -a
+          source /tmp/supabase.env
+          set +a
+          if [ -z "$API_URL" ] || [ -z "$PUBLISHABLE_KEY" ] || [ -z "$SERVICE_ROLE_KEY" ]; then
+            echo "Local Supabase status did not return the required API and test keys."
+            exit 1
+          fi
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "VITE_DATA_MODE=supabase"
+            echo "VITE_SUPABASE_URL=$API_URL"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
       - name: Build Supabase-mode app
         run: npm run build
       - name: Run school registration and approval smoke test
