@@ -111,14 +111,14 @@ Branch: `prompt-4-phase-2`, based on `main` at the start of this phase.
 - [x] **Task 8 — Supabase-mode Playwright smoke:** CI local stack completed school registration, platform-admin approval and owner login. Service-role key was used only by the CI test process and the browser-bundle secret check passed.
 
 ### Final Phase 1 CI
-- **Latest CI run #496:** SUCCESS — [GitHub Actions run](https://github.com/abidjfd-12/Skoolio-/actions/runs/49757626882), commit `36d22a118507c1171d88be8570f5be29d43bfccf`.
+- **Latest push CI run #498:** SUCCESS — [GitHub Actions run](https://github.com/abidjfd-12/Skoolio-/actions/runs/49758587226), commit `a527f98b807e49a6448e9d11c4ec2332429c01a0`. PR-triggered checks are running against the same head.
 - **pgTAP:** 29 passed.
 - **Vitest:** 27 files, 113 tests passed.
 - **Demo Playwright:** 153 passed; the Supabase-only spec is intentionally skipped in demo mode.
 - **Supabase Playwright:** 1 registration/approval/owner-login smoke test passed.
 - **Type-check, lint, build, generated type drift, permission-seed drift and service-role bundle check:** passed.
 - Earlier CI remediation is preserved in the run history. Initial package JSON, CLI flag and auth TOML issues were fixed; no failing test was deleted or weakened.
-- Prompt 4 PR #9 remains merged. Main CI run #468 was green before this phase. Phase 1 PR has not yet been opened; open the requested PR from this branch and merge only with green checks.
+- Prompt 4 PR #9 remains merged. Main CI run #468 was green before this phase. Phase 1 PR #10 is open: [feat(backend): supabase schema, auth, tenancy, school registration](https://github.com/abidjfd-12/Skoolio-/pull/10). Merge only after all PR checks are green; then confirm main CI.
 - **Phase 2 has not started.** Do not begin Prompt 6.
 
 ### Owner actions later
