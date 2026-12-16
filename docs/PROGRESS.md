@@ -72,3 +72,27 @@ Implementation branch: prompt-4-phase-1 · delivery PR: #8
 - Certification: **verified by automated tests in CI (emulated browsers, not a physical device)**.
 - Scope note: this is still the local IndexedDB browser demo, not production authentication or server-side authorization. Real email, SMS, WhatsApp and payment gateways are not configured.
 
+
+## Prompt 4 — Phase 2 (implementation complete; final CI pending)
+
+Branch: `prompt-4-phase-2`, based on `main` at the start of this phase.
+
+### Batch 1
+- [x] 2A — Library: Librarian-only catalog and circulation; active enrollment validation; transactional copy limits; late-return fine posts one fee invoice, invoice line and immutable finance-ledger charge keyed by loan ID. Unit and responsive Playwright coverage added.
+- [x] 2B — Transport: school-scoped vehicles, routes, stops and student assignments; transactional capacity across all routes sharing a vehicle. Unit and responsive Playwright coverage added.
+- [x] 2C — Inventory & Assets: append-only stock movements, derived stock totals, negative-stock rejection and asset register. Unit and responsive Playwright coverage added.
+
+### Batch 2
+- [x] 2D — Communication: audience-scoped in-app announcements; Email, SMS and WhatsApp are explicitly Not configured and disabled. Unit and responsive Playwright coverage added.
+- [x] 2E — Reports & Analytics: school-scoped aggregates and CSV export, with role/tenant checks. Unit and responsive Playwright coverage added.
+- [x] 2F — Super Admin & SaaS demo: Starter/Growth/Pro plans, module entitlements, suspension status-only screen and owner-approved time-boxed read-only support grants. Unit and responsive Playwright coverage added.
+
+### Batch 3
+- [x] 2G implementation: legacy prompt placeholders and redundant demo badges removed; `docs/DEMO_WALKTHROUGH.md`, `docs/MODULE_STATUS.md`, `docs/REAL_BACKEND_MAP.md` created; full 11 school roles plus Platform Super Admin receive mobile/desktop, light/dark axe smoke coverage.
+- [x] Final CI certification on feature commit `847ed3e9e0b0d3492d3fbbf7661c856da3b46610`: GitHub Actions run [#464](https://github.com/abidjfd-12/Skoolio-/actions/runs/49736479508) passed type-check, lint, 27 Vitest files / 113 unit tests, production build, and 153 Playwright E2E tests (0 failed).
+- [x] Playwright QA covers all Prompt 4 modules across 360px, 390px, 820px and 1440px Chromium viewports, light/dark themes, axe accessibility checks, all 12 demo roles, and school/plan/support workflows. Artifact: [HTML report, screenshots and traces](https://github.com/abidjfd-12/Skoolio-/actions/runs/49736479508/artifacts/16970238321).
+- [x] Lint completed with 12 non-blocking warnings and 0 errors; production build completed with a chunk-size advisory. These warnings are recorded, not hidden.
+- [ ] Merge PR #9 and verify the latest `main` branch CI run.
+
+### CI remediation log
+- Earlier batch runs exposed an unused import in PlatformPage, duplicate platform table declarations in Dexie, an unused TimetablePage import and an invalid asset purchase-date regex. Each issue was read from its CI job log and corrected in a targeted follow-up commit. These earlier red runs are not certification; only the final green run on the exact final commit will certify this phase.

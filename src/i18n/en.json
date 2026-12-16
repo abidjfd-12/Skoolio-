@@ -58,7 +58,7 @@
   },
   "portal": {
     "demoNote": "Demo portal · sample information only.",
-    "comingSoon": "This module is coming in a later prompt",
-    "moduleDescription": "The portal shell and navigation are ready. Module workflows, connected data and permissions will be implemented in upcoming prompts."
+    "comingSoon": "Open the active Skoolio workspace to access this module",
+    "moduleDescription": "This static portal preview is retired. Use the active demo workspace for implemented modules and role-based access."
   }
 }
