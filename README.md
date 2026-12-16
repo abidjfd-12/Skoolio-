@@ -149,7 +149,9 @@ Implementation branch: `prompt-4-phase-2`. The delivery covers Library, Transpor
 - **No external integration is connected.** This is IndexedDB demo behavior, not production server-side security.
 
 
-## Prompt 5 — real backend foundation (in progress)
-- Supabase CLI v3 local-stack configuration and the initial platform-core schema migration are being introduced on `prompt-5-phase-1`.
-- `VITE_DATA_MODE=demo` remains the default; no service-role key is exposed to browser code.
-- Hosted Supabase is optional until owner setup. No production email or external integrations are connected.
+## Prompt 5 — Phase 1 complete
+- Supabase local-stack schema, Auth, school registration/approval RPCs, 11 system roles, 217 permissions and the platform-core Dexie/Supabase repository boundary are implemented.
+- RLS is enabled on every core table; tenant access remains deny-by-default until Phase 2 live-permission policies are installed.
+- `VITE_DATA_MODE=demo` remains the default and the existing IndexedDB demo remains operational.
+- CI verifies 29 pgTAP assertions, 153 demo Playwright tests, one Supabase registration/approval smoke test, generated type/permission drift and absence of service-role credentials in the browser bundle.
+- Hosted Supabase is optional until owner setup. Production email and all external integrations remain unconfigured; no integrations exist.
