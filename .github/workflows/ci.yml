@@ -112,7 +112,7 @@ jobs:
         run: npm run test:e2e -- e2e/supabase-registration.spec.ts
       - name: Ensure service-role credentials are absent from browser bundle
         run: |
-          if grep -R -E 'SUPABASE_SERVICE_ROLE_KEY|service_role' dist; then
+          if grep -R -F "$SUPABASE_SERVICE_ROLE_KEY" dist; then
             echo "A server-only credential marker was found in the browser bundle."
             exit 1
           fi

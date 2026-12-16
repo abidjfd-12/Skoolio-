@@ -6,7 +6,7 @@ as $$
  from public.memberships m
  join public.schools s on s.id=m.school_id
  join public.roles r on r.id=m.role_id
- where m.user_id=auth.uid()
+ where m.user_id=auth.uid() and m.status in ('active','suspended')
  order by s.name
 $$;
 revoke all on function public.get_my_memberships() from public,anon;

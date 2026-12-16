@@ -15,7 +15,7 @@ export default function SupabaseAuth(){
   const loadMemberships=useCallback(async()=>{
     const {data,error}=await supabase.rpc("get_my_memberships");
     if(error){setError(error.message);return;}
-    const rows=(data??[]) as Membership[]; setMemberships(rows); setScreen(rows.length?"status":"register");
+    const rows=((data??[]) as Membership[]).filter(row=>row.membership_status==="active"||row.membership_status==="suspended"); setMemberships(rows); setScreen(rows.length?"status":"register");
   },[supabase]);
   const finishRegistration=useCallback(async(user:User)=>{
     const meta=user?.user_metadata??{};
