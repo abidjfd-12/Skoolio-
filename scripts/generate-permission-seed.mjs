@@ -18,4 +18,7 @@ const pairs = Object.entries(ROLE_PERMISSIONS).filter(([role]) => role !== "plat
 lines.push("insert into public.role_permissions(role_id,permission_key) select r.id,v.permission_key from (values");
 lines.push(pairs.map((p,i) => "  (" + quote(p[0]) + "," + quote(p[1]) + ")" + (i===pairs.length-1?"":",")).join("\n"));
 lines.push(") as v(role_key,permission_key) join public.roles r on r.role_key=v.role_key and r.school_id is null on conflict do nothing;");
-writeFileSync("supabase/seed/permissions.sql", lines.join("\n") + "\n");
+const permissionSql = lines.join("\n") + "\n";
+writeFileSync("supabase/seed/permissions.sql", permissionSql);
+const rolesSql = readFileSync("supabase/seed/roles.sql", "utf8");
+writeFileSync("supabase/migrations/20261216140000_seed_system_roles_permissions.sql", rolesSql + "\n" + permissionSql);
