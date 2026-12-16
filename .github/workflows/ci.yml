@@ -93,6 +93,12 @@ jobs:
           done
           test -s /tmp/skoolio-database.types.ts
           node scripts/check-database-type-drift.mjs /tmp/skoolio-database.types.ts
+      - name: Upload generated Supabase database types
+        uses: actions/upload-artifact@v4
+        with:
+          name: skoolio-supabase-generated-types
+          path: /tmp/skoolio-database.types.ts
+          retention-days: 7
       - name: Install Chromium for Supabase-mode smoke test
         run: npx playwright install --with-deps chromium
       - name: Export local Supabase test credentials
