@@ -147,3 +147,9 @@ Implementation branch: `prompt-4-phase-2`. The delivery covers Library, Transpor
 - Suspended schools receive only the suspension status screen; plan module entitlements filter the workspace navigation.
 - Detailed role/module status, demo steps and the production-backend migration map are in `docs/MODULE_STATUS.md`, `docs/DEMO_WALKTHROUGH.md` and `docs/REAL_BACKEND_MAP.md`.
 - **No external integration is connected.** This is IndexedDB demo behavior, not production server-side security.
+
+
+## Prompt 5 — real backend foundation (in progress)
+- Supabase CLI v3 local-stack configuration and the initial platform-core schema migration are being introduced on `prompt-5-phase-1`.
+- `VITE_DATA_MODE=demo` remains the default; no service-role key is exposed to browser code.
+- Hosted Supabase is optional until owner setup. No production email or external integrations are connected.

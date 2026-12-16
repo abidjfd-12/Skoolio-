@@ -96,3 +96,13 @@ Branch: `prompt-4-phase-2`, based on `main` at the start of this phase.
 
 ### CI remediation log
 - Earlier batch runs exposed an unused import in PlatformPage, duplicate platform table declarations in Dexie, an unused TimetablePage import and an invalid asset purchase-date regex. Each issue was read from its CI job log and corrected in a targeted follow-up commit. These earlier red runs are not certification; only the final green run on the exact final commit will certify this phase.
+
+
+## Prompt 5 — Phase 1 (in progress)
+- [x] Confirmed PR #9 merged and main CI run #468 passed (27 Vitest files / 113 tests, type-check, lint, build and 153 Playwright tests).
+- [x] Created `prompt-5-phase-1` from main.
+- [x] Added Supabase CLI v3 config using `[local_smtp]` (not legacy `[inbucket]`) and local auth confirmation settings.
+- [x] Added core tables for profiles, schools, settings, branches, platform admins, roles, permissions, memberships, invitations, support grants and audit logs; RLS enabled and deny-by-default.
+- [x] Added schema conventions, free hosted setup notes, safe frontend environment placeholders and README scope notes.
+- [ ] Remaining: generated role/permission seed, registration/approval RPCs, Supabase client and data-mode factory, themed auth screens, pgTAP, Playwright local-stack smoke, final CI and PR.
+- Security note: tables intentionally remain inaccessible until Phase 2 policies and live permission helpers are installed.
