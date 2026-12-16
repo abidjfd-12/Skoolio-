@@ -76,7 +76,7 @@ jobs:
         run: npm run db:permissions:generate
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.4.0
       - name: Start local Supabase stack
         run: supabase start
       - name: Apply all migrations and seed data
