@@ -15,19 +15,18 @@ export default function SupabaseAuth(){
   const platform=getPlatformRepository();
 
   const loadMemberships=useCallback(async()=>{
-    const data=await platform.getMyMemberships(); const error=null;
-    if(error){setError(error.message);return;}
-    const rows=((data??[]) as Membership[]).filter(row=>row.membership_status==="active"||row.membership_status==="suspended"); setMemberships(rows); setScreen(rows.length?"status":"register");
-  },[supabase]);
+    const data=await platform.getMyMemberships();
+    const rows=(data??[]).filter(row=>row.membership_status==="active"||row.membership_status==="suspended"); setMemberships(rows); setScreen(rows.length?"status":"register");
+  },[platform]);
   const finishRegistration=useCallback(async(user:User)=>{
     const meta=user?.user_metadata??{};
     if(meta.skoolio_school_name&&meta.skoolio_school_slug){
-      let error:Error|null=null; try { await platform.registerSchool({name:meta.skoolio_school_name,slug:meta.skoolio_school_slug,email:user.email??null,phone:meta.skoolio_phone??null,address:meta.skoolio_address??null}); } catch(e) { error=e instanceof Error?e:null; }
+      let error:(Error & {code?:string})|null=null; try { await platform.registerSchool({name:meta.skoolio_school_name,slug:meta.skoolio_school_slug,email:user.email??null,phone:meta.skoolio_phone??null,address:meta.skoolio_address??null}); } catch(e) { error=e instanceof Error?e as Error & {code?:string}:null; }
       if(error&&error.code!=="23505") {setError(error.message);return;}
       await supabase.auth.updateUser({data:{skoolio_school_name:null,skoolio_school_slug:null,skoolio_phone:null,skoolio_address:null}});
     }
     await loadMemberships();
-  },[loadMemberships,supabase]);
+  },[loadMemberships,platform,supabase]);
   useEffect(()=>{
     let active=true;
     supabase.auth.getUser().then(({data})=>{if(active&&data.user)void finishRegistration(data.user);});
