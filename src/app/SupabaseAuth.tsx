@@ -5,6 +5,7 @@ import { getPlatformRepository } from "@/repositories/platform-repository";
 
 type Screen = "login" | "register" | "forgot" | "reset" | "verify" | "status";
 type Membership = { school_id:string; school_name:string; school_status:"pending"|"active"|"suspended"|"rejected"; role_key:string; membership_status:string };
+function errorMessage(error:unknown,fallback:string){return error&&typeof error==="object"&&"message" in error&&typeof error.message==="string"?error.message:fallback;}
 
 export default function SupabaseAuth(){
   const [screen,setScreen]=useState<Screen>(window.location.hash.includes("type=recovery")?"reset":"login");
@@ -15,13 +16,16 @@ export default function SupabaseAuth(){
   const platform=getPlatformRepository();
 
   const loadMemberships=useCallback(async()=>{
-    const data=await platform.getMyMemberships();
-    const rows=(data??[]).filter(row=>row.membership_status==="active"||row.membership_status==="suspended"); setMemberships(rows); setScreen(rows.length?"status":"register");
+    try {
+      const data=await platform.getMyMemberships();
+      const rows=data.filter(row=>row.membership_status==="active"||row.membership_status==="suspended");
+      setMemberships(rows); setScreen(rows.length?"status":"register");
+    } catch(e) { setError(errorMessage(e,"Could not load your school memberships.")); }
   },[platform]);
   const finishRegistration=useCallback(async(user:User)=>{
     const meta=user?.user_metadata??{};
     if(meta.skoolio_school_name&&meta.skoolio_school_slug){
-      let error:(Error & {code?:string})|null=null; try { await platform.registerSchool({name:meta.skoolio_school_name,slug:meta.skoolio_school_slug,email:user.email??null,phone:meta.skoolio_phone??null,address:meta.skoolio_address??null}); } catch(e) { error=e instanceof Error?e as Error & {code?:string}:null; }
+      let error:{message:string;code?:string}|null=null; try { await platform.registerSchool({name:meta.skoolio_school_name,slug:meta.skoolio_school_slug,email:user.email??null,phone:meta.skoolio_phone??null,address:meta.skoolio_address??null}); } catch(e) { const caught=e as {message?:unknown;code?:unknown}; error={message:typeof caught?.message==="string"?caught.message:"School registration failed.",code:typeof caught?.code==="string"?caught.code:undefined}; }
       if(error&&error.code!=="23505") {setError(error.message);return;}
       await supabase.auth.updateUser({data:{skoolio_school_name:null,skoolio_school_slug:null,skoolio_phone:null,skoolio_address:null}});
     }
@@ -56,7 +60,7 @@ export default function SupabaseAuth(){
         const {error}=await supabase.auth.updateUser({password});if(error)throw error;
         setMessage("Password updated. You can sign in now.");setScreen("login");
       }
-    }catch(e){setError(e instanceof Error?e.message:"The request could not be completed.");}
+    }catch(e){setError(errorMessage(e,"The request could not be completed."));}
     finally{setBusy(false);}
   }
   const active=memberships.filter(m=>m.membership_status==="active");
