@@ -9,12 +9,12 @@ const viewports = [
 ];
 const themes = ["light", "dark"] as const;
 
-async function login(page: Page, role: string) {
+async function login(page: Page, role: string, expectedHeading = "Overview") {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
   const school = page.locator(".demo-school-card").filter({ hasText: "Elite Public School" }).first();
   await school.getByRole("button", { name: new RegExp(role, "i") }).click();
-  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: expectedHeading, exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
 async function openPage(page: Page, name: string) {
@@ -301,7 +301,7 @@ test("plan gating removes disabled module navigation and suspension shows only s
  await expect(page.locator(".demo-nav").getByRole("button",{name:"Fees"})).toBeVisible();
  await page.locator(".demo-signout").click();await platformLogin(page);
  await page.locator(".demo-list-row").filter({hasText:"Elite Public School, Quetta"}).getByRole("button",{name:"Suspend"}).click();
- await page.locator(".demo-signout").click();await login(page,"School Owner");
+ await page.locator(".demo-signout").click();await login(page,"School Owner","School workspace suspended");
  await expect(page.getByRole("heading",{name:"School workspace suspended"})).toBeVisible();
  await expect(page.locator(".demo-nav")).toHaveCount(0);
 });
