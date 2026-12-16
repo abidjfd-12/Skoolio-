@@ -92,6 +92,7 @@ jobs:
             grep -q "$table" /tmp/skoolio-database.types.ts
           done
           test -s /tmp/skoolio-database.types.ts
+          node scripts/check-database-type-drift.mjs /tmp/skoolio-database.types.ts
       - name: Install Chromium for Supabase-mode smoke test
         run: npx playwright install --with-deps chromium
       - name: Export local Supabase test credentials
