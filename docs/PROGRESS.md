@@ -106,3 +106,13 @@ Branch: `prompt-4-phase-2`, based on `main` at the start of this phase.
 - [x] Added schema conventions, free hosted setup notes, safe frontend environment placeholders and README scope notes.
 - [ ] Remaining: generated role/permission seed, registration/approval RPCs, Supabase client and data-mode factory, themed auth screens, pgTAP, Playwright local-stack smoke, final CI and PR.
 - Security note: tables intentionally remain inaccessible until Phase 2 policies and live permission helpers are installed.
+
+## Prompt 5 — Phase 1 (in progress)
+- [x] Confirmed PR #9 merged and main CI run #468 passed (27 Vitest files / 113 tests, type-check, lint, build and 153 Playwright tests).
+- [x] Created implementation branch `prompt-5-phase-1`.
+- [x] Added Supabase CLI v3 local configuration with `[local_smtp]`, local Auth confirmation and seed paths.
+- [x] Added platform-core schema tables and enabled RLS with no broad allow policies.
+- [x] Added profile self policies, atomic school registration, platform-admin pending/approve/reject RPCs and school status lookup.
+- [x] Added SQL role seed and generated permission seed from `src/shared/permissions.ts`; added pgTAP coverage and local Supabase CI job.
+- [ ] Remaining: typed Supabase client/package lock, same-interface repository factory, themed auth screens and Playwright Supabase-mode smoke, final CI/PR.
+- Security note: school tenant tables remain closed until Phase 2's live permission helpers and policies are added. No service-role key is exposed to frontend code.

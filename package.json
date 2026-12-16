@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": {
+  "scripts": {\n    "db:permissions:generate": "node scripts/generate-permission-seed.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "type-check": "tsc -b --pretty",

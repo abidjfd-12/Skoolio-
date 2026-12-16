@@ -60,3 +60,25 @@ jobs:
             test-results/
           if-no-files-found: warn
           retention-days: 14
+  db:
+    name: Supabase local database, migrations and pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase stack
+        run: supabase start
+      - name: Apply all migrations and seed data
+        run: supabase db reset
+      - name: Run pgTAP database tests
+        run: supabase test db
+      - name: Generate database types and verify core schema surface
+        run: |
+          supabase gen types typescript --local > /tmp/skoolio-database.types.ts
+          for table in profiles schools school_settings branches platform_admins roles permissions role_permissions memberships invitations support_access_grants audit_logs; do
+            grep -q "$table" /tmp/skoolio-database.types.ts
+          done
+          test -s /tmp/skoolio-database.types.ts

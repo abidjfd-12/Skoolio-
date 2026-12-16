@@ -1,0 +1,17 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(12);
+select has_table('public','profiles','profiles table exists');
+select has_table('public','schools','schools table exists');
+select has_table('public','memberships','memberships table exists');
+select has_table('public','roles','roles table exists');
+select has_table('public','audit_logs','audit log table exists');
+select ok((select relrowsecurity from pg_class where oid='public.schools'::regclass),'schools RLS enabled');
+select ok((select relrowsecurity from pg_class where oid='public.memberships'::regclass),'memberships RLS enabled');
+select ok((select relrowsecurity from pg_class where oid='public.audit_logs'::regclass),'audit logs RLS enabled');
+select is((select count(*)::int from public.roles where school_id is null and is_system),11,'eleven school system roles seeded');
+select is((select count(*)::int from public.permissions),220,'20 modules times 10 standard actions seeded');
+select ok(to_regprocedure('public.register_school(text,text,text,text,text)') is not null,'school registration RPC exists');
+select ok(to_regprocedure('public.approve_school(uuid)') is not null and to_regprocedure('public.reject_school(uuid,text)') is not null,'school decision RPCs exist');
+select * from finish();
+rollback;

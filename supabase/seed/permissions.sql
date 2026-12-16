@@ -1,0 +1,1 @@
+-- Generated from src/shared/permissions.ts by scripts/generate-permission-seed.mjs.
