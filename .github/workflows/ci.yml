@@ -76,7 +76,7 @@ jobs:
         run: npm run db:permissions:generate
       - uses: supabase/setup-cli@v1
         with:
-          version: 3.4.0
+          version: 3.6.0
       - name: Start local Supabase stack
         run: supabase start
       - name: Apply all migrations and seed data
@@ -85,8 +85,34 @@ jobs:
         run: supabase test db
       - name: Generate database types and verify core schema surface
         run: |
-          supabase gen types typescript --local > /tmp/skoolio-database.types.ts
+          supabase gen types typescript > /tmp/skoolio-database.types.ts
           for table in profiles schools school_settings branches platform_admins roles permissions role_permissions memberships invitations support_access_grants audit_logs; do
             grep -q "$table" /tmp/skoolio-database.types.ts
           done
           test -s /tmp/skoolio-database.types.ts
+      - name: Install Chromium for Supabase-mode smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Export local Supabase test credentials
+        shell: bash
+        run: |
+          supabase status --env --output-format text > /tmp/supabase.env
+          set -a
+          source /tmp/supabase.env
+          set +a
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "VITE_DATA_MODE=supabase"
+            echo "VITE_SUPABASE_URL=$API_URL"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Build Supabase-mode app
+        run: npm run build
+      - name: Run school registration and approval smoke test
+        run: npm run test:e2e -- e2e/supabase-registration.spec.ts
+      - name: Ensure service-role credentials are absent from browser bundle
+        run: |
+          if grep -R -E 'SUPABASE_SERVICE_ROLE_KEY|service_role' dist; then
+            echo "A server-only credential marker was found in the browser bundle."
+            exit 1
+          fi
