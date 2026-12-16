@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { getPlatformRepository } from "@/repositories/platform-repository";
 
 type Screen = "login" | "register" | "forgot" | "reset" | "verify" | "status";
 type Membership = { school_id:string; school_name:string; school_status:"pending"|"active"|"suspended"|"rejected"; role_key:string; membership_status:string };
@@ -11,16 +12,17 @@ export default function SupabaseAuth(){
   const [schoolName,setSchoolName]=useState(""); const [slug,setSlug]=useState(""); const [address,setAddress]=useState(""); const [phone,setPhone]=useState("");
   const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [memberships,setMemberships]=useState<Membership[]>([]);
   const supabase=getSupabaseClient();
+  const platform=getPlatformRepository();
 
   const loadMemberships=useCallback(async()=>{
-    const {data,error}=await supabase.rpc("get_my_memberships");
+    const data=await platform.getMyMemberships(); const error=null;
     if(error){setError(error.message);return;}
     const rows=((data??[]) as Membership[]).filter(row=>row.membership_status==="active"||row.membership_status==="suspended"); setMemberships(rows); setScreen(rows.length?"status":"register");
   },[supabase]);
   const finishRegistration=useCallback(async(user:User)=>{
     const meta=user?.user_metadata??{};
     if(meta.skoolio_school_name&&meta.skoolio_school_slug){
-      const {error}=await supabase.rpc("register_school",{p_name:meta.skoolio_school_name,p_slug:meta.skoolio_school_slug,p_email:user.email??null,p_phone:meta.skoolio_phone??null,p_address:meta.skoolio_address??null});
+      let error:Error|null=null; try { await platform.registerSchool({name:meta.skoolio_school_name,slug:meta.skoolio_school_slug,email:user.email??null,phone:meta.skoolio_phone??null,address:meta.skoolio_address??null}); } catch(e) { error=e instanceof Error?e:null; }
       if(error&&error.code!=="23505") {setError(error.message);return;}
       await supabase.auth.updateUser({data:{skoolio_school_name:null,skoolio_school_slug:null,skoolio_phone:null,skoolio_address:null}});
     }
