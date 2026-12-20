@@ -42,7 +42,7 @@
 - Export the report CSV.
 
 ## Checkpoint 2F — Platform Super Admin and SaaS demo
-- Choose the sample account **Abid Ali** (`superadmin@skoolio.demo`). The account chooser displays only name and email; the platform preview opens automatically. This account has no school membership.
+- Choose the sample account **Abid Ali** (`abid.ali@skoolio.demo`). The account chooser displays only name and email; the platform preview opens automatically. This account has no school membership.
 - Review only school names and subscription metadata. Before approval, the operational data panel must state that no active owner-approved grant exists.
 - Submit a read-only support request for one school.
 - Sign out and sign in as that school's **School Owner**. Open **Support Access** and approve or decline the request.
