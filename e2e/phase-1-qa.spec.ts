@@ -11,13 +11,13 @@ const themes = ["light", "dark"] as const;
 
 async function login(page: Page, role: string, expectedHeading = "Overview") {
   const emails: Record<string, string> = {
-    "School Owner": "school.owner@skoolio.demo",
-    "School Administrator": "school.admin@skoolio.demo",
-    "Teacher": "teacher@skoolio.demo",
-    "Student": "student@skoolio.demo",
-    "Parent": "parent@skoolio.demo",
-    "Accountant": "accountant@skoolio.demo",
-    "Principal": "principal@skoolio.demo",
+    "School Owner": "ayesha.khan@skoolio.demo",
+    "School Administrator": "sara.ahmed@skoolio.demo",
+    "Teacher": "fatima.bibi@skoolio.demo",
+    "Student": "zainab.ali@skoolio.demo",
+    "Parent": "bilal.hussain@skoolio.demo",
+    "Accountant": "omar.shah@skoolio.demo",
+    "Principal": "muhammad.hamza@skoolio.demo",
   };
   await page.goto("/");
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
@@ -338,6 +338,6 @@ test("Google-style chooser hides roles and school names until account selection"
 
 test("platform owner account opens platform preview without school selection", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".demo-google-accounts button").filter({ hasText: "superadmin@skoolio.demo" }).click();
+  await page.locator(".demo-google-accounts button").filter({ hasText: "abid.ali@skoolio.demo" }).click();
   await expect(page.getByRole("heading", { name: "Platform" })).toBeVisible({ timeout: 20_000 });
 });
