@@ -23,3 +23,30 @@
 
 ## Cloudflare upload
 Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Upload assets. No deployment is performed by this repository workflow.
+
+
+## Phase 1 — Google-only login and automatic routing
+
+### Checked
+- [x] Existing repo structure, Vite/React entry point, demo and Supabase modes, authentication shell, platform repository/RPC boundary, memberships, invitations, sample accounts, route shells, database migrations, Playwright coverage and CI workflow.
+- [x] Confirmed the default build remains browser-only demo mode; Supabase mode remains opt-in through the existing `VITE_DATA_MODE=supabase` flag.
+
+### Fixed
+- [x] Created `pre-fix-backup` and `fix/stability-pass` from the original `main` HEAD before editing.
+- [x] Replaced the demo role/school login with a Google-style account chooser that displays only sample names and email addresses.
+- [x] Added demo account routing: platform owner opens the Platform preview; a single school membership opens directly; multiple memberships show only linked schools; an unlinked account can save a local pending registration request or ask its admin for an invite.
+- [x] Kept demo authentication and records local to IndexedDB/localStorage; no external Google request is made in demo mode.
+- [x] Replaced the real-mode email/password login with Supabase Google OAuth initiation.
+- [x] Added server-derived platform-owner lookup and verified-email invitation acceptance; membership and role resolution remains based on authenticated Supabase identity and database records.
+- [x] Added real-mode school registration request UI using the existing server RPC; registration remains pending Super Admin approval.
+- [x] Added Playwright coverage for demo account routing, no-school registration and the real-mode Google-only login surface.
+
+### Left untouched
+- [x] Real school module portals and the real Platform Super Admin console: the current Supabase-mode app is an auth/status shell and does not yet contain real-mode portal screens. No demo portal or mock school records were substituted for production data.
+- [x] Google provider project configuration: the repository can initiate Supabase Google OAuth, but provider credentials and redirect allowlists are external Supabase dashboard settings and cannot be safely assumed configured.
+- [x] Existing tenant RLS and limited, audited support-access rules: no broad school-data access was added for platform owners.
+- [x] Existing demo business modules, visual design tokens and schema history were not removed or redesigned.
+
+### Verification
+- [ ] Type-check, lint, unit tests, production build, Playwright and Supabase migration tests must pass on the Phase 1 branch before merge.
+- [ ] Google OAuth requires enabling Google in Supabase Authentication → Sign In / Providers, entering the Google OAuth Client ID and Client Secret, and adding the Supabase callback URL shown by the project to the Google OAuth client's Authorized redirect URIs. Add the deployed Pages origin and local development origin to Supabase Authentication → URL Configuration → Redirect URLs.
