@@ -56,6 +56,7 @@ export async function seedDemoData(force = false): Promise<void> {
   for(let c=0;c<=10;c++){const name=c===0?"Nursery":`Class ${c}`;const classId=`${school.id}-class-${c}`;classes.push({id:classId,schoolId:school.id,name,sortOrder:c,capacity:40,status:"active",createdAt:stamp(),updatedAt:stamp(),createdBy:"seed"});for(const section of ["A","B"])sections.push({id:newId(),schoolId:school.id,classId,name:section,capacity:20,createdAt:stamp(),updatedAt:stamp(),createdBy:"seed"});for(const [idx,[subject,code]] of subjects.entries())subjectRows.push({id:newId(),schoolId:school.id,name:subject,code:`${code}-${c+1}`,classId,type:idx<6?"core":"elective",createdAt:stamp(),updatedAt:stamp(),createdBy:"seed"});}
  }
  users.push({id:"platform-super-admin",name:"Platform Super Admin",email:"superadmin@skoolio.demo",role:"platform_super_admin",isPlatformAdmin:true});
+ users.push({id:"demo-user-no-school",name:"New School Applicant",email:"new.school@skoolio.demo",role:"school_owner"});
  const staffRows:StaffRecord[]=[];const assignmentRows:TeachingAssignment[]=[];const studentRows:StudentRecord[]=[];const enrollmentRows:Enrollment[]=[];const attendanceRows:AttendanceRecord[]=[];
  for(const school of schools){
   const teacherId=`${school.id}-staff-teacher`;const teacherClass=`${school.id}-class-1`;const teacherSection=sections.find(x=>x.schoolId===school.id&&x.classId===teacherClass&&x.name==="A")!;
