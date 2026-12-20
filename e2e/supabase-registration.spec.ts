@@ -12,12 +12,7 @@ const adminPassword = "LocalStack-Admin-2026!";
 async function serviceRequest(path: string, method: string, body?: unknown) {
   const response = await fetch(`${url}${path}`, {
     method,
-    headers: {
-      apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
+    headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json", Prefer: "return=representation" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();
@@ -25,63 +20,42 @@ async function serviceRequest(path: string, method: string, body?: unknown) {
   return text ? JSON.parse(text) : null;
 }
 
-test("register school, approve as platform admin, then sign in as owner", async ({ page }) => {
+test("real mode exposes Google-only login and server-side school registration/owner routing RPCs", async ({ page }) => {
   test.skip(!serviceRoleKey, "Runs only in the local Supabase CI job.");
   expect(url).toContain("127.0.0.1");
-  expect(serviceRoleKey).toBeTruthy();
-
   await page.goto("/");
-  await page.getByRole("button", { name: "Register school" }).click();
-  await page.getByLabel("Your name").fill("Test Owner");
-  await page.getByLabel("School name").fill("Skoolio Smoke School");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveCount(0);
+  await expect(page.getByLabel("Password")).toHaveCount(0);
+  await expect(page.getByText(/sign in as|choose a role/i)).toHaveCount(0);
+
+  await serviceRequest("/auth/v1/admin/users", "POST", { email: ownerEmail, password: ownerPassword, email_confirm: true });
+  const ownerClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: ownerLoginError } = await ownerClient.auth.signInWithPassword({ email: ownerEmail, password: ownerPassword });
+  if (ownerLoginError) throw ownerLoginError;
   const slug = `smoke-school-${Date.now()}`;
-  await page.getByLabel("School URL slug").fill(slug);
-  await page.getByLabel("Email").fill(ownerEmail);
-  await page.getByLabel("Password").fill(ownerPassword);
-  await page.getByRole("button", { name: "Create account and register school" }).click();
-  await expect(page.getByText(/local Supabase test inbox/i)).toBeVisible();
+  const { data: schoolId, error: registrationError } = await ownerClient.rpc("register_school", { p_name: "Skoolio Smoke School", p_slug: slug, p_email: ownerEmail });
+  if (registrationError) throw registrationError;
+  const { data: beforeApproval, error: membershipError } = await ownerClient.rpc("get_my_memberships");
+  if (membershipError) throw membershipError;
+  expect(beforeApproval.find(row => row.school_id === schoolId)?.school_status).toBe("pending");
 
-  const ownerUsers = await serviceRequest("/auth/v1/admin/users?page=1&per_page=100", "GET");
-  const owner = ownerUsers.users.find((user: { email: string }) => user.email === ownerEmail);
-  expect(owner?.id).toBeTruthy();
-  await serviceRequest(`/auth/v1/admin/users/${owner.id}`, "PUT", { email_confirm: true });
-
-  await serviceRequest("/auth/v1/admin/users", "POST", {
-    email: adminEmail,
-    password: adminPassword,
-    email_confirm: true,
-  });
+  await serviceRequest("/auth/v1/admin/users", "POST", { email: adminEmail, password: adminPassword, email_confirm: true });
   const adminUsers = await serviceRequest("/auth/v1/admin/users?page=1&per_page=100", "GET");
   const admin = adminUsers.users.find((user: { email: string }) => user.email === adminEmail);
   expect(admin?.id).toBeTruthy();
-  await serviceRequest("/rest/v1/platform_admins", "POST", {
-    user_id: admin.id,
-    active: true,
-    created_by: admin.id,
-  });
-
-  await page.getByRole("button", { name: "Back to login" }).click();
-  await page.getByLabel("Email").fill(ownerEmail);
-  await page.getByLabel("Password").fill(ownerPassword);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText(/Awaiting approval/i)).toBeVisible();
-
-  const adminClient = createClient(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  await serviceRequest("/rest/v1/platform_admins", "POST", { user_id: admin.id, active: true, created_by: admin.id });
+  const adminClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error: adminLoginError } = await adminClient.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
   if (adminLoginError) throw adminLoginError;
-  const { data: pending, error: listError } = await adminClient.rpc("list_pending_schools");
-  if (listError) throw listError;
-  const school = pending.find(item => item.slug === slug);
-  expect(school?.id).toBeTruthy();
-  const { error: approvalError } = await adminClient.rpc("approve_school", { p_school_id: school.id });
+  const { data: isOwner, error: ownerCheckError } = await adminClient.rpc("is_platform_admin");
+  if (ownerCheckError) throw ownerCheckError;
+  expect(isOwner).toBe(true);
+  const { error: approvalError } = await adminClient.rpc("approve_school", { p_school_id: schoolId });
   if (approvalError) throw approvalError;
+  const { data: afterApproval, error: afterError } = await ownerClient.rpc("get_my_memberships");
+  if (afterError) throw afterError;
+  expect(afterApproval.find(row => row.school_id === schoolId)?.school_status).toBe("active");
+  await ownerClient.auth.signOut();
   await adminClient.auth.signOut();
-
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.getByLabel("Email").fill(ownerEmail);
-  await page.getByLabel("Password").fill(ownerPassword);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Approved", { exact: false })).toBeVisible();
 });
