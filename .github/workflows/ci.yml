@@ -30,6 +30,23 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Package Cloudflare Pages upload ZIP
+        run: |
+          test -f dist/index.html
+          test -f dist/_redirects
+          cd dist
+          zip -qr ../dist.zip .
+          cd ..
+          unzip -l dist.zip
+          unzip -Z1 dist.zip | grep -Fx 'index.html'
+          unzip -Z1 dist.zip | grep -Fx '_redirects'
+      - name: Upload Cloudflare Pages ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: skoolio-cloudflare-pages-dist
+          path: dist.zip
+          if-no-files-found: error
+          retention-days: 30
 
   e2e:
     name: Playwright mobile, accessibility and workflow QA
