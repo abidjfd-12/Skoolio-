@@ -10,10 +10,22 @@ const viewports = [
 const themes = ["light", "dark"] as const;
 
 async function login(page: Page, role: string, expectedHeading = "Overview") {
+  const emails: Record<string, string> = {
+    "School Owner": "school.owner@skoolio.demo",
+    "School Administrator": "school.admin@skoolio.demo",
+    "Teacher": "teacher@skoolio.demo",
+    "Student": "student@skoolio.demo",
+    "Parent": "parent@skoolio.demo",
+    "Accountant": "accountant@skoolio.demo",
+    "Principal": "principal@skoolio.demo",
+  };
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
-  const school = page.locator(".demo-school-card").filter({ hasText: "Elite Public School" }).first();
-  await school.getByRole("button", { name: new RegExp(role, "i") }).click();
+  await expect(page.locator(".demo-google-accounts")).toBeVisible();
+  const account = page.locator(".demo-google-accounts button").filter({ hasText: emails[role] });
+  await account.click();
+  if (await page.getByRole("heading", { name: "Choose your school", exact: true }).isVisible().catch(() => false)) {
+    await page.getByRole("button", { name: /Elite Public School/ }).click();
+  }
   await expect(page.getByRole("heading", { name: expectedHeading, exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
@@ -304,4 +316,28 @@ test("plan gating removes disabled module navigation and suspension shows only s
  await page.locator(".demo-signout").click();await login(page,"School Owner","School workspace suspended");
  await expect(page.getByRole("heading",{name:"School workspace suspended"})).toBeVisible();
  await expect(page.locator(".demo-nav")).toHaveCount(0);
+});
+
+
+test("Google-style chooser hides roles and school names until account selection", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /Continue to school workspace|Opening/ })).toHaveCount(0);
+  await expect(page.locator(".demo-google-accounts button")).toHaveCount(8);
+  await expect(page.locator(".demo-google-accounts")).not.toContainText(/School Owner|Principal|Accountant|Teacher|Parent|Student|Super Admin|Elite Public School|Al-Noor Academy/i);
+  await page.locator(".demo-google-accounts button").filter({ hasText: "new.school@skoolio.demo" }).click();
+  await expect(page.getByRole("heading", { name: "No school is linked to this email" })).toBeVisible();
+  await page.getByRole("button", { name: "Register your school" }).click();
+  await page.getByLabel("School name").fill("QA Demo School");
+  await page.getByLabel("School URL slug").fill("qa-demo-school");
+  await page.getByRole("button", { name: "Submit registration request" }).click();
+  await expect(page.getByRole("heading", { name: "Request submitted" })).toBeVisible();
+  const requests = await page.evaluate(() => JSON.parse(localStorage.getItem("skoolio-demo-registration-requests") ?? "[]"));
+  expect(requests).toHaveLength(1);
+  expect(requests[0].status).toBe("pending");
+});
+
+test("platform owner account opens platform preview without school selection", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".demo-google-accounts button").filter({ hasText: "superadmin@skoolio.demo" }).click();
+  await expect(page.getByRole("heading", { name: "Platform" })).toBeVisible({ timeout: 20_000 });
 });
