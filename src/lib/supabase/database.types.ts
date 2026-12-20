@@ -25,6 +25,7 @@ export interface Database {
       reject_school: { Args: {p_school_id:string;p_reason:string}; Returns:undefined };
       get_my_school_status: { Args: {p_school_id:string}; Returns:Database["public"]["Enums"]["school_status"] };
       get_my_memberships: { Args: Record<string, never>; Returns: {school_id:string;school_name:string;school_status:Database["public"]["Enums"]["school_status"];role_key:string;membership_status:Database["public"]["Enums"]["membership_status"]}[] };
+      is_platform_admin: { Args: Record<string, never>; Returns: boolean };
     };
     Enums: { school_status:"pending"|"active"|"suspended"|"rejected"; membership_status:"invited"|"active"|"suspended"|"revoked"; invitation_status:"pending"|"accepted"|"expired"|"revoked" };
     CompositeTypes: Record<string, never>;
