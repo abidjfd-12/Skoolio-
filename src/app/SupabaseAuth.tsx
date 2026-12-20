@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { getPlatformRepository, type SchoolMembership } from "@/repositories/platform-repository";
 
@@ -24,7 +23,7 @@ export default function SupabaseAuth() {
   const supabase = getSupabaseClient();
   const platform = getPlatformRepository();
 
-  const resolveAccess = useCallback(async (_user: User) => {
+  const resolveAccess = useCallback(async () => {
     setBusy(true);
     setError("");
     try {
@@ -62,11 +61,11 @@ export default function SupabaseAuth() {
     void supabase.auth.getUser().then(({ data, error: authError }) => {
       if (!active) return;
       if (authError) { setError(errorMessage(authError, "Could not verify your Google session.")); return; }
-      if (data.user) void resolveAccess(data.user);
+      if (data.user) void resolveAccess();
     }).catch(e => { if (active) setError(errorMessage(e, "Could not verify your Google session.")); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (event === "SIGNED_IN" && session?.user) void resolveAccess(session.user);
+      if (event === "SIGNED_IN" && session?.user) void resolveAccess();
       if (event === "SIGNED_OUT") {
         setDestination(null);
         setMemberships([]);
@@ -102,7 +101,7 @@ export default function SupabaseAuth() {
       await platform.registerSchool({ name: schoolName.trim(), slug: slug.trim(), email: (await supabase.auth.getUser()).data.user?.email ?? null, phone: phone.trim() || null, address: address.trim() || null });
       setMessage("Your school registration request has been submitted and is waiting for Platform Super Admin approval.");
       const { data } = await supabase.auth.getUser();
-      if (data.user) await resolveAccess(data.user);
+      if (data.user) await resolveAccess();
     } catch (e) {
       setError(errorMessage(e, "The school registration request could not be submitted."));
     } finally {
