@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { getPlatformRepository, type SchoolMembership } from "@/repositories/platform-repository";
@@ -93,7 +93,7 @@ export default function SupabaseAuth() {
     }
   }
 
-  async function submitRegistration(event: React.FormEvent<HTMLFormElement>) {
+  async function submitRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
