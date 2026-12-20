@@ -32,7 +32,7 @@ begin
     from public.invitations i
     join public.schools s on s.id = i.school_id
     join public.roles r on r.id = i.role_id and r.active
-    where r.school_id is null or r.school_id = i.school_id
+    where (r.school_id is null or r.school_id = i.school_id)
       and lower(i.email) = lower(p_email)
       and i.status = 'pending'
       and i.expires_at > pg_catalog.now()
