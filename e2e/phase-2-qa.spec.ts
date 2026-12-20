@@ -11,10 +11,25 @@ const viewports = [
 const themes = ["light", "dark"] as const;
 
 async function login(page: Page, schoolName: string, role: string) {
+  const emails: Record<string, string> = {
+    "School Owner": "ayesha.khan@skoolio.demo",
+    "Principal": "muhammad.hamza@skoolio.demo",
+    "School Administrator": "sara.ahmed@skoolio.demo",
+    "Accountant": "omar.shah@skoolio.demo",
+    "Teacher": "fatima.bibi@skoolio.demo",
+    "Parent": "bilal.hussain@skoolio.demo",
+    "Student": "zainab.ali@skoolio.demo",
+    "Librarian": "usman.tariq@skoolio.demo",
+    "Transport Manager": "hira.malik@skoolio.demo",
+    "HR Manager": "danish.raza@skoolio.demo",
+    "Receptionist": "maryam.noor@skoolio.demo",
+  };
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
-  const school = page.locator(".demo-school-card").filter({ hasText: schoolName }).first();
-  await school.getByRole("button", { name: new RegExp(role, "i") }).click();
+  await expect(page.locator(".demo-google-accounts")).toBeVisible();
+  await page.locator(".demo-google-accounts button").filter({ hasText: emails[role] }).click();
+  if (await page.getByRole("heading", { name: "Choose your school", exact: true }).isVisible().catch(() => false)) {
+    await page.getByRole("button", { name: new RegExp(schoolName, "i") }).click();
+  }
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
 }
 
