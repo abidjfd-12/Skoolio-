@@ -14,26 +14,16 @@ $$;
 revoke all on function public.is_platform_admin() from public, anon;
 grant execute on function public.is_platform_admin() to authenticated;
 
-create or replace function private.accept_pending_invitations_for_user(p_user_id uuid)
+create or replace function private.accept_pending_invitations_for_user(p_user_id uuid, p_email text)
 returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_email text;
-  v_verified boolean;
   v_invitation record;
 begin
-  if p_user_id is null or p_user_id <> (select auth.uid()) then
-    raise exception using errcode = '42501', message = 'Authenticated user required';
-  end if;
-
-  select u.email, u.email_confirmed_at is not null
-    into v_email, v_verified
-    from auth.users u
-    where u.id = p_user_id;
-  if v_email is null or not coalesce(v_verified, false) then
+  if p_user_id is null or p_email is null then
     return;
   end if;
 
@@ -42,7 +32,7 @@ begin
     from public.invitations i
     join public.schools s on s.id = i.school_id
     join public.roles r on r.id = i.role_id and r.active
-    where lower(i.email) = lower(v_email)
+    where lower(i.email) = lower(p_email)
       and i.status = 'pending'
       and i.expires_at > pg_catalog.now()
       and s.status = 'active'
@@ -63,11 +53,11 @@ begin
 
     insert into public.audit_logs(school_id, actor_id, action, entity_type, entity_id, change_diff)
     values (v_invitation.school_id, p_user_id, 'invitation.accepted', 'invitation', v_invitation.id,
-      pg_catalog.jsonb_build_object('email', lower(v_email), 'membership_status', 'active'));
+      pg_catalog.jsonb_build_object('email', lower(p_email), 'membership_status', 'active'));
   end loop;
 end;
 $$;
-revoke all on function private.accept_pending_invitations_for_user(uuid) from public, anon, authenticated;
+revoke all on function private.accept_pending_invitations_for_user(uuid, text) from public, anon, authenticated;
 
 create or replace function private.accept_verified_email_invitations()
 returns trigger
@@ -77,7 +67,7 @@ set search_path = ''
 as $$
 begin
   if new.email is not null and new.email_confirmed_at is not null then
-    perform private.accept_pending_invitations_for_user(new.id);
+    perform private.accept_pending_invitations_for_user(new.id, new.email);
   end if;
   return new;
 end;
@@ -96,9 +86,16 @@ language plpgsql
 volatile
 security definer
 set search_path = ''
-as $$
+as $
+declare
+  v_email text;
 begin
-  perform private.accept_pending_invitations_for_user((select auth.uid()));
+  select u.email into v_email
+    from auth.users u
+    where u.id = (select auth.uid()) and u.email_confirmed_at is not null;
+  if v_email is not null then
+    perform private.accept_pending_invitations_for_user((select auth.uid()), v_email);
+  end if;
   return query
     select s.id, s.name, s.status, r.role_key, m.status
     from public.memberships m
