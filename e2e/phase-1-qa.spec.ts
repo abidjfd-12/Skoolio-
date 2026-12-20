@@ -23,10 +23,16 @@ async function login(page: Page, role: string, expectedHeading = "Overview") {
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
   const account = page.locator(".demo-google-accounts button").filter({ hasText: emails[role] });
   await account.click();
-  if (await page.getByRole("heading", { name: "Choose your school", exact: true }).isVisible().catch(() => false)) {
+  const schoolChooser = page.getByRole("heading", { name: "Choose your school", exact: true });
+  const destinationHeading = page.getByRole("heading", { name: expectedHeading, exact: true });
+  await Promise.race([
+    schoolChooser.waitFor({ state: "visible", timeout: 20_000 }),
+    destinationHeading.waitFor({ state: "visible", timeout: 20_000 }),
+  ]).catch(() => undefined);
+  if (await schoolChooser.isVisible().catch(() => false)) {
     await page.getByRole("button", { name: /Elite Public School/ }).click();
   }
-  await expect(page.getByRole("heading", { name: expectedHeading, exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(destinationHeading).toBeVisible({ timeout: 20_000 });
 }
 
 async function openPage(page: Page, name: string) {
