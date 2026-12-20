@@ -56,6 +56,30 @@ test("real mode exposes Google-only login and server-side school registration/ow
   const { data: afterApproval, error: afterError } = await ownerClient.rpc("get_my_memberships");
   if (afterError) throw afterError;
   expect(afterApproval.find(row => row.school_id === schoolId)?.school_status).toBe("active");
+  const inviteeEmail = `invitee-${Date.now()}@skoolio.test`;
+  const inviteePassword = "LocalStack-Invitee-2026!";
+  await serviceRequest("/auth/v1/admin/users", "POST", { email: inviteeEmail, password: inviteePassword, email_confirm: true });
+  const roleRows = await serviceRequest("/rest/v1/roles?select=id&school_id=is.null&role_key=eq.school_owner&limit=1", "GET");
+  expect(roleRows[0]?.id).toBeTruthy();
+  const invitationRows = await serviceRequest("/rest/v1/invitations", "POST", {
+    school_id: schoolId,
+    email: inviteeEmail,
+    role_id: roleRows[0].id,
+    token_hash: `qa-invite-${Date.now()}`,
+    status: "pending",
+    expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    created_by: admin.id,
+  });
+  expect(invitationRows[0]?.id).toBeTruthy();
+  const inviteeClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: inviteeLoginError } = await inviteeClient.auth.signInWithPassword({ email: inviteeEmail, password: inviteePassword });
+  if (inviteeLoginError) throw inviteeLoginError;
+  const { data: invitedMemberships, error: inviteeMembershipError } = await inviteeClient.rpc("get_my_memberships");
+  if (inviteeMembershipError) throw inviteeMembershipError;
+  expect(invitedMemberships.find(row => row.school_id === schoolId)?.role_key).toBe("school_owner");
+  const acceptedInvitation = await serviceRequest(`/rest/v1/invitations?select=status&id=eq.${invitationRows[0].id}`, "GET");
+  expect(acceptedInvitation[0]?.status).toBe("accepted");
+  await inviteeClient.auth.signOut();
   await ownerClient.auth.signOut();
   await adminClient.auth.signOut();
 });
