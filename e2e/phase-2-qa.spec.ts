@@ -27,10 +27,16 @@ async function login(page: Page, schoolName: string, role: string) {
   await page.goto("/");
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
   await page.locator(".demo-google-accounts button").filter({ hasText: emails[role] }).click();
-  if (await page.getByRole("heading", { name: "Choose your school", exact: true }).isVisible().catch(() => false)) {
+  const schoolChooser = page.getByRole("heading", { name: "Choose your school", exact: true });
+  const overview = page.getByRole("heading", { name: "Overview", exact: true });
+  await Promise.race([
+    schoolChooser.waitFor({ state: "visible", timeout: 20_000 }),
+    overview.waitFor({ state: "visible", timeout: 20_000 }),
+  ]).catch(() => undefined);
+  if (await schoolChooser.isVisible().catch(() => false)) {
     await page.getByRole("button", { name: new RegExp(schoolName, "i") }).click();
   }
-  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(overview).toBeVisible({ timeout: 20_000 });
 }
 
 async function openPage(page: Page, name: string) {
