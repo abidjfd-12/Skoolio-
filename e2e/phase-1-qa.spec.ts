@@ -18,6 +18,10 @@ async function login(page: Page, role: string, expectedHeading = "Overview") {
     "Parent": "bilal.hussain@skoolio.demo",
     "Accountant": "omar.shah@skoolio.demo",
     "Principal": "muhammad.hamza@skoolio.demo",
+    "Librarian": "usman.tariq@skoolio.demo",
+    "Transport Manager": "hira.malik@skoolio.demo",
+    "HR Manager": "danish.raza@skoolio.demo",
+    "Receptionist": "maryam.noor@skoolio.demo",
   };
   await page.goto("/");
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
