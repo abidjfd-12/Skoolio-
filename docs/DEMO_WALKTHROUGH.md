@@ -3,9 +3,10 @@
 ## Run locally
 1. Run `npm install` and `npm run dev`.
 2. Open the local Vite URL.
-3. Choose **Elite Public School, Quetta** or **Al-Noor Academy, Dera Allah Yar**.
-4. Choose a role. Demo sign-in has no password and uses browser-local IndexedDB only.
-5. Use the school selector to switch between the two sample tenants when the selected account has a membership in both.
+3. Select one of the sample Google-style accounts by its displayed name and email. The chooser intentionally does not show roles or school names.
+4. Accounts with one active membership open that school directly. Accounts with multiple active memberships see a **Choose your school** screen listing only their linked schools.
+5. The platform-owner sample opens the Platform preview. The unlinked sample account can save a local pending school-registration request or display the admin-invitation guidance.
+6. Demo sign-in is simulated entirely in the browser; no Google account or external service is contacted. School data remains in browser-local IndexedDB.
 
 ## Checkpoint 2A — Library
 - Sign in as **Librarian**.
@@ -41,7 +42,7 @@
 - Export the report CSV.
 
 ## Checkpoint 2F — Platform Super Admin and SaaS demo
-- Sign in using **Sign in as Super Admin**. This account has no school membership.
+- Choose the sample account **Abid Ali** (`superadmin@skoolio.demo`). The account chooser displays only name and email; the platform preview opens automatically. This account has no school membership.
 - Review only school names and subscription metadata. Before approval, the operational data panel must state that no active owner-approved grant exists.
 - Submit a read-only support request for one school.
 - Sign out and sign in as that school's **School Owner**. Open **Support Access** and approve or decline the request.
