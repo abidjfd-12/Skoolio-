@@ -69,7 +69,7 @@ async function createCollectedPayment(page: Page) {
 
 async function logout(page: Page) {
   await page.locator(".demo-signout").click();
-  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
+  await expect(page.locator(".demo-google-accounts")).toBeVisible();
 }
 
 for (const school of schools) {
