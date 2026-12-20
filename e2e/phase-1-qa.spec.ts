@@ -341,3 +341,11 @@ test("platform owner account opens platform preview without school selection", a
   await page.locator(".demo-google-accounts button").filter({ hasText: "abid.ali@skoolio.demo" }).click();
   await expect(page.getByRole("heading", { name: "Platform" })).toBeVisible({ timeout: 20_000 });
 });
+
+test("a single active school membership opens directly without a school chooser", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".demo-google-accounts button").filter({ hasText: "muhammad.hamza@skoolio.demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Choose your school", exact: true })).toHaveCount(0);
+});
+
