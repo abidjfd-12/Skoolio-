@@ -87,7 +87,7 @@ language plpgsql
 volatile
 security definer
 set search_path = ''
-as $
+as $fn$
 declare
   v_email text;
 begin
@@ -105,6 +105,6 @@ begin
     where m.user_id = (select auth.uid()) and m.status in ('active', 'suspended')
     order by s.name;
 end;
-$$;
+$fn$;
 revoke all on function public.get_my_memberships() from public, anon;
 grant execute on function public.get_my_memberships() to authenticated;
