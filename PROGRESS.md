@@ -42,6 +42,7 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [x] Added Playwright coverage for demo account routing, no-school registration and the real-mode Google-only login surface.
 - [x] Aligned browser E2E coverage with the exact eight-account chooser contract; role-only legacy smoke scenarios now use the supported School Owner account or remain covered by existing RBAC unit tests.
 - [x] Normalized the platform-owner demo email across fresh and previously seeded IndexedDB states (`abid.ali@skoolio.demo`) and asserted the exact eight displayed emails in Playwright.
+- [x] Added an E2E check that the multi-membership chooser contains only the linked schools and that switching schools updates the active school workspace.
 
 ### Left untouched
 - [x] Real school module portals and the real Platform Super Admin console: the current Supabase-mode app is an auth/status shell and does not yet contain real-mode portal screens. No demo portal or mock school records were substituted for production data.
