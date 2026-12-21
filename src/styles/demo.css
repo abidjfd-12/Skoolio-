@@ -55,3 +55,28 @@
 .demo-google-card .demo-login-intro{margin:0 0 20px}.demo-google-card .demo-login-intro h1{margin:8px 0;font:600 clamp(25px,4vw,34px) Fraunces,Lora,serif;color:var(--text)}.demo-google-card .demo-login-intro p{color:var(--muted);font-size:13px;line-height:1.6}
 .demo-google-accounts{display:grid;gap:8px}.demo-google-accounts>button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--text);text-align:left;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}.demo-google-accounts>button:hover{background:var(--page);border-color:var(--blue)}.demo-google-accounts>button:focus-visible,.demo-login-back:focus-visible{outline:3px solid var(--amber);outline-offset:3px}.demo-google-accounts>button>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}.demo-google-accounts strong{font-size:13px}.demo-google-accounts small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.demo-google-avatar{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--page);color:var(--navy);font-weight:700}.demo-google-arrow{font-size:22px;color:var(--muted)}.demo-login-actions{display:grid;gap:10px}.demo-login-back{justify-self:center;border:0;background:transparent;color:var(--blue);padding:10px 16px;cursor:pointer}.demo-register-form{display:grid;gap:14px}.demo-register-form label{display:grid;gap:7px;font-size:12px;font-weight:700}.demo-register-form input{min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--page);color:var(--text)}.demo-login-notice{padding:10px 12px;border-radius:10px;background:var(--page);color:var(--text);font-size:12px}.demo-login-footnote{max-width:560px;margin:16px auto 0;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:760px){.demo-google-card{padding:20px 16px;border-radius:18px}.demo-google-accounts>button{min-height:62px}}
+
+/* Phase 2 · demo portal motion and touch polish, shared by all demo roles. */
+.demo-app .demo-content{animation:skoolio-page-enter 220ms cubic-bezier(0.22,1,0.36,1) both}
+.demo-app .demo-content>.card,.demo-app .demo-content>.demo-module-grid>.card{animation:skoolio-card-enter 220ms cubic-bezier(0.22,1,0.36,1) both}
+.demo-app .demo-content>.card:nth-child(2){animation-delay:40ms}
+.demo-app .demo-content>.card:nth-child(3){animation-delay:80ms}
+.demo-app .demo-content>.card:nth-child(4){animation-delay:120ms}
+.demo-app .demo-nav button,.demo-app .demo-mobile-tabs button,.demo-app .demo-sidebar button{transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,transform 160ms ease}
+.demo-app .demo-nav button:active,.demo-app .demo-mobile-tabs button:active,.demo-app .demo-sidebar button:active{transform:scale(.97)}
+.demo-app .demo-nav button:focus-visible,.demo-app .demo-mobile-tabs button:focus-visible,.demo-app .demo-sidebar button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.demo-app .demo-mobile-tabs button{min-height:48px}
+.demo-app .demo-list-row,.demo-app .demo-message-thread,.demo-app .demo-invoice-row{transition:background-color 160ms ease,border-color 160ms ease,transform 160ms ease}
+.demo-app .demo-list-row:focus-within,.demo-app .demo-message-thread:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.demo-app .field input:focus-visible,.demo-app .field select:focus-visible,.demo-app .field textarea:focus-visible{border-color:var(--amber)}
+.demo-app [aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 14%,transparent)}
+@media(max-width:760px){
+  .demo-app .demo-content{animation-name:skoolio-mobile-enter;animation-duration:260ms}
+  .demo-app .demo-content>.card{animation-name:skoolio-mobile-enter}
+  .demo-app .demo-list-row{align-items:flex-start;flex-wrap:wrap}
+  .demo-app .demo-form-grid{gap:12px}
+  .demo-app .demo-mobile-tabs{padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  .demo-app .demo-content,.demo-app .demo-content>.card{animation:none!important}
+}
