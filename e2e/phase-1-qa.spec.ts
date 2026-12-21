@@ -360,3 +360,15 @@ test("a single active school membership opens directly without a school chooser"
   await expect(page.getByRole("heading", { name: "Choose your school", exact: true })).toHaveCount(0);
 });
 
+test("multiple memberships list only linked schools and switching changes the active school", async ({ page }) => {
+  await login(page, "School Owner");
+  const schoolPicker = page.getByLabel("Switch school");
+  await expect(schoolPicker.locator("option")).toHaveCount(2);
+  await expect(schoolPicker.locator("option").nth(0)).toContainText("Elite Public School, Quetta");
+  await expect(schoolPicker.locator("option").nth(1)).toContainText("Al-Noor Academy, Dera Allah Yar");
+  await schoolPicker.selectOption("school-noor");
+  await expect(page.locator(".demo-topbar")).toContainText("Al-Noor Academy, Dera Allah Yar");
+  await schoolPicker.selectOption("school-elite");
+  await expect(page.locator(".demo-topbar")).toContainText("Elite Public School, Quetta");
+});
+
