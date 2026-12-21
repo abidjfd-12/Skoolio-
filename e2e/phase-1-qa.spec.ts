@@ -19,6 +19,7 @@ async function login(page: Page, role: string, expectedHeading = "Overview") {
     "Principal": "muhammad.hamza@skoolio.demo",
   };
   await page.goto("/");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
   const account = page.locator(".demo-google-accounts button").filter({ hasText: emails[role] });
   await account.click();
@@ -285,7 +286,7 @@ for (const viewport of viewports) {
  }
 }
 
-async function platformLogin(page:Page){await page.goto("/");await expect(page.locator(".demo-google-accounts")).toBeVisible();await page.locator(".demo-google-accounts button").filter({hasText:"abid.ali@skoolio.demo"}).click();await expect(page.getByRole("heading",{name:"Platform",exact:true})).toBeVisible({timeout:20000});}
+async function platformLogin(page:Page){await page.goto("/");await page.getByRole("button",{name:"Continue with Google"}).click();await expect(page.locator(".demo-google-accounts")).toBeVisible();await page.locator(".demo-google-accounts button").filter({hasText:"abid.ali@skoolio.demo"}).click();await expect(page.getByRole("heading",{name:"Platform",exact:true})).toBeVisible({timeout:20000});}
 for(const viewport of viewports){for(const theme of themes){
  test(`Prompt 4 Batch 2 Communication / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();await openPage(page,"Communication");await expect(page.getByRole("heading",{name:"In-app announcements"})).toBeVisible();await expect(page.getByText("Not configured").first()).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
  test(`Prompt 4 Batch 2 Reports / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();await openPage(page,"Reports & Analytics");await expect(page.getByRole("heading",{name:"School analytics overview"})).toBeVisible();await expect(page.getByRole("button",{name:"Export CSV"})).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
@@ -326,7 +327,9 @@ test("plan gating removes disabled module navigation and suspension shows only s
 
 test("Google-style chooser hides roles and school names until account selection", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: /Continue to school workspace|Opening/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.locator(".demo-google-accounts button")).toHaveCount(0);
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.locator(".demo-google-accounts button")).toHaveCount(8);
   const displayedEmails = await page.locator(".demo-google-accounts button small").allTextContents();
   expect(displayedEmails.sort()).toEqual([
@@ -349,12 +352,14 @@ test("Google-style chooser hides roles and school names until account selection"
 
 test("platform owner account opens platform preview without school selection", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await page.locator(".demo-google-accounts button").filter({ hasText: "abid.ali@skoolio.demo" }).click();
   await expect(page.getByRole("heading", { name: "Platform" })).toBeVisible({ timeout: 20_000 });
 });
 
 test("a single active school membership opens directly without a school chooser", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await page.locator(".demo-google-accounts button").filter({ hasText: "muhammad.hamza@skoolio.demo" }).click();
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Choose your school", exact: true })).toHaveCount(0);
