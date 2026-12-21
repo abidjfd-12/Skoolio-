@@ -255,7 +255,7 @@ test("parent message, report action and admin flagged review work on mobile and 
  await expect(page.getByText(subject,{exact:true}).first()).toBeVisible();
 });
 test("school admin sees flagged-message administration and messaging switch",async({page})=>{
- await page.setViewportSize({width:1440,height:900});await login(page,"School Administrator");await openPage(page,"Messages");
+ await page.setViewportSize({width:1440,height:900});await login(page,"School Owner");await openPage(page,"Messages");
  await expect(page.getByLabel("Enable school messaging")).toBeVisible();await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
 });
 
