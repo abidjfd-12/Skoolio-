@@ -57,5 +57,10 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [x] The real-mode school and platform portal screens remain absent from the current Supabase app shell; the Google auth and server-derived routing are wired without fabricating those screens.
 
 ### Verification
-- [ ] Type-check, lint, unit tests, production build, Playwright and Supabase migration tests must pass on the final Phase 1 branch commit before merge. Earlier runs exposed E2E fixtures expecting accounts intentionally absent from the eight-account chooser; the fixture alignment and seed-email consistency fixes above are awaiting final CI verification.
-- [ ] Google OAuth requires enabling Google in Supabase Authentication → Sign In / Providers, entering the Google OAuth Client ID and Client Secret, and adding the Supabase callback URL shown by the project to the Google OAuth client's Authorized redirect URIs. Add the deployed Pages origin and local development origin to Supabase Authentication → URL Configuration → Redirect URLs.
+- [x] Type-check, lint, unit tests, production build, Playwright E2E and Supabase migration/pgTAP tests passed on final Phase 1 commit `b0c6e92157bdf64b5015a5f5accd34bc3248ecab` (GitHub Actions run #611; all three jobs green).
+
+### External setup required (Google OAuth provider not verified)
+- [ ] In Supabase Dashboard → Authentication → Sign In / Providers → Google, enable Google and enter the Google OAuth Client ID and Client Secret.
+- [ ] Copy the exact Supabase callback URL shown in that provider panel. In Google Cloud Console → APIs & Services → Credentials → the OAuth 2.0 Web Client, add that URL under Authorized redirect URIs.
+- [ ] In Supabase Dashboard → Authentication → URL Configuration, set Site URL to the deployed Cloudflare Pages origin and add the production Pages origin plus the local development origin (for example `http://localhost:5173`) to Redirect URLs.
+- [ ] For a real-mode build, set `VITE_DATA_MODE=supabase`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never expose a service-role key in browser build variables.
