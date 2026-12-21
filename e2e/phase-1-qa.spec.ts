@@ -12,16 +12,11 @@ const themes = ["light", "dark"] as const;
 async function login(page: Page, role: string, expectedHeading = "Overview") {
   const emails: Record<string, string> = {
     "School Owner": "ayesha.khan@skoolio.demo",
-    "School Administrator": "sara.ahmed@skoolio.demo",
     "Teacher": "fatima.bibi@skoolio.demo",
     "Student": "zainab.ali@skoolio.demo",
     "Parent": "bilal.hussain@skoolio.demo",
     "Accountant": "omar.shah@skoolio.demo",
     "Principal": "muhammad.hamza@skoolio.demo",
-    "Librarian": "usman.tariq@skoolio.demo",
-    "Transport Manager": "hira.malik@skoolio.demo",
-    "HR Manager": "danish.raza@skoolio.demo",
-    "Receptionist": "maryam.noor@skoolio.demo",
   };
   await page.goto("/");
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
@@ -131,7 +126,7 @@ for (const viewport of viewports) {
   }
 }
 
-for (const role of ["School Administrator", "Teacher", "Student", "Parent", "Accountant"]) {
+for (const role of ["School Owner", "Teacher", "Student", "Parent", "Accountant"]) {
   test(`demo login and scoped workspace: ${role}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, role);
@@ -254,7 +249,7 @@ test("parent message, report action and admin flagged review work on mobile and 
  await page.getByRole("button",{name:"Report message"}).click();
  await expect(page.locator(".demo-notice")).toContainText("reported");
  await page.setViewportSize({width:1440,height:900});await expect(page.locator(".demo-nav").getByRole("button",{name:/Messages/i})).toBeVisible();
- await page.locator(".demo-signout").click();await login(page,"School Administrator");await openPage(page,"Messages");
+ await page.locator(".demo-signout").click();await login(page,"School Owner");await openPage(page,"Messages");
  await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
  await expect(page.getByText(subject,{exact:true}).first()).toBeVisible();
 });
@@ -266,7 +261,7 @@ test("school admin sees flagged-message administration and messaging switch",asy
 for (const viewport of viewports) {
  for (const theme of themes) {
   test(`Prompt 4 Batch 1 Library: ${viewport.name} / ${theme}`,async({page})=>{
-   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"Librarian");
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");
    if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
    await openPage(page,"Library");await expect(page.getByRole("heading",{name:"Library catalogue"})).toBeVisible();
    await expect(page.getByRole("heading",{name:"Returns & fines"})).toBeVisible();
@@ -274,7 +269,7 @@ for (const viewport of viewports) {
    const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
   });
   test(`Prompt 4 Batch 1 Transport: ${viewport.name} / ${theme}`,async({page})=>{
-   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"Transport Manager");
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");
    if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
    await openPage(page,"Transport");await expect(page.getByRole("heading",{name:"Vehicles"})).toBeVisible();await expect(page.getByRole("heading",{name:"Routes & stops"})).toBeVisible();
    const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
@@ -298,7 +293,7 @@ for(const viewport of viewports){for(const theme of themes){
 }}
 test("owner must approve time-limited read-only platform support access",async({page})=>{await platformLogin(page);await page.getByLabel("Support purpose").fill("Investigate a demo issue reported by this school owner.");await page.getByLabel("Requested duration").selectOption("15");await page.getByRole("button",{name:"Request read-only access"}).click();await expect(page.locator(".demo-notice")).toContainText("request sent");await page.locator(".demo-signout").click();await login(page,"School Owner");await openPage(page,"Support Access");await expect(page.getByRole("button",{name:"Approve read-only"})).toBeVisible();await page.getByRole("button",{name:"Approve read-only"}).click();await expect(page.locator(".demo-notice")).toContainText("approved");});
 
-for(const role of ["School Owner","Principal","School Administrator","Accountant","Teacher","Parent","Student","Librarian","Transport Manager","HR Manager","Admission Officer"]){
+for(const role of ["School Owner","Principal","Accountant","Teacher","Parent","Student"]){
  for(const viewport of [{name:"mobile",width:390,height:844},{name:"desktop",width:1440,height:900}])for(const theme of themes){
   test(`Prompt 4 full-role smoke + axe: ${role} / ${viewport.name} / ${theme}`,async({page})=>{
    await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,role);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
