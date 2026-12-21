@@ -33,3 +33,58 @@
 .search-results{position:absolute;inset-inline-end:350px;inset-block-start:64px;width:260px;max-height:320px;overflow:auto;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:13px;box-shadow:var(--shadow);z-index:25}.search-results button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:start;font-size:11px}.search-results button:hover{background:var(--page)}.search-results>span{display:block;padding:12px;color:var(--muted);font-size:11px}.mobile-role-options{display:grid;gap:5px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}.mobile-role-options p{margin:0 4px 5px;font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:700}.mobile-role-options button{display:flex;justify-content:space-between;padding:10px;border:0;border-radius:9px;background:var(--page);color:var(--text);text-align:start;font-size:12px}
 
 .sidebar-logout{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:0;border-top:1px solid #40516B;background:transparent;color:#D5DDE8;text-align:start;font-size:11px}.sidebar-logout:hover{color:#F0BC63}.portal-sidebar.is-collapsed .sidebar-logout{justify-content:center;padding-inline:0}.portal-sidebar.is-collapsed .sidebar-logout span{display:none}.role-menu>p,.mobile-role-options p{line-height:1.5}
+
+/* Phase 2 · shared motion, accessibility and responsive polish. Keep motion to transform/opacity. */
+:root{--motion-ease:cubic-bezier(0.22,1,0.36,1);--motion-page:220ms;--motion-mobile:260ms;--motion-micro:160ms;--motion-theme:250ms;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px}
+body,.card,.portal-topbar,.portal-metric,.portal-sidebar,.demo-sidebar,.demo-card,.demo-app .card{transition:background-color var(--motion-theme) ease,color var(--motion-theme) ease,border-color var(--motion-theme) ease,box-shadow var(--motion-micro) ease}
+.portal-content{animation:skoolio-page-enter var(--motion-page) var(--motion-ease) both}
+.portal-content>.card,.portal-content>.dashboard-content>.card,.portal-content .dashboard-two-col>.card{animation:skoolio-card-enter var(--motion-page) var(--motion-ease) both}
+.portal-content>.card:nth-child(2),.portal-content .dashboard-content>.card:nth-child(2){animation-delay:40ms}
+.portal-content>.card:nth-child(3),.portal-content .dashboard-content>.card:nth-child(3){animation-delay:80ms}
+.portal-content>.card:nth-child(4),.portal-content .dashboard-content>.card:nth-child(4){animation-delay:120ms}
+.portal-content>.card:nth-child(5),.portal-content .dashboard-content>.card:nth-child(5){animation-delay:160ms}
+.portal-metric>strong,.stat-value{animation:skoolio-kpi-enter 800ms var(--motion-ease) both}
+.portal-sidebar{transition:width 220ms var(--motion-ease),flex-basis 220ms var(--motion-ease),transform 220ms var(--motion-ease)}
+.sidebar-link,.mobile-tab,.tab,.icon-button,.top-icon,.text-link,.school-switcher{transition:background-color var(--motion-micro) ease,color var(--motion-micro) ease,border-color var(--motion-micro) ease,transform var(--motion-micro) ease}
+.sidebar-link:active,.mobile-tab:active,.icon-button:active,.top-icon:active{transform:scale(.97)}
+.sidebar-link{min-height:44px}
+.mobile-tab{min-height:48px;position:relative}
+.tab{transition:color 160ms ease,border-color 160ms ease,transform 160ms ease}
+.btn,.quick-add-top,.demo-app button{transition:transform 150ms ease,opacity 150ms ease,background-color 160ms ease,border-color 160ms ease,color 160ms ease}
+.btn:active,.quick-add-top:active,.demo-app button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible,.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible,.control:focus-visible{outline:2px solid var(--amber);outline-offset:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 18%,transparent)}
+button:hover:not(:disabled),a:hover,.sidebar-link:hover,.mobile-tab:hover{border-color:color-mix(in srgb,var(--amber) 70%,var(--border))}
+button:disabled,[aria-busy=true]{cursor:wait}
+[aria-invalid=true],.field input[aria-invalid=true],.field select[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 14%,transparent)}
+.drawer,.bottom-sheet,.modal{animation:skoolio-surface-enter 220ms var(--motion-ease) both}
+.overlay{animation:skoolio-overlay-enter 180ms ease both}
+.chart-area{min-height:240px;contain:layout paint}
+.chart-area .recharts-line .recharts-curve,.chart-area .recharts-area .recharts-area-area{animation:skoolio-chart-draw 700ms var(--motion-ease) both}
+.chart-area .recharts-bar-rectangle{transform-box:fill-box;transform-origin:center bottom;animation:skoolio-chart-bar 700ms var(--motion-ease) both}
+.skeleton{min-height:16px}
+.empty-state,.error-state{display:grid;justify-items:center;gap:10px}
+.empty-state button,.error-state button{min-height:44px}
+.table-wrap,.demo-results-table{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.portal-content,.demo-content{scroll-margin-top:88px}
+@keyframes skoolio-page-enter{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes skoolio-card-enter{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes skoolio-kpi-enter{from{opacity:.35;transform:translate3d(0,7px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes skoolio-surface-enter{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes skoolio-overlay-enter{from{opacity:0}to{opacity:1}}
+@keyframes skoolio-chart-draw{from{stroke-dashoffset:1000;opacity:.45}to{stroke-dashoffset:0;opacity:1}}
+@keyframes skoolio-chart-bar{from{transform:scaleY(.08);opacity:.45}to{transform:scaleY(1);opacity:1}}
+@media(max-width:760px){
+  .portal-content{animation-name:skoolio-mobile-enter;animation-duration:260ms}
+  .portal-content>.card,.portal-content .dashboard-content>.card{animation-name:skoolio-mobile-enter}
+  .portal-kpis{gap:12px}
+  .portal-content .card,.demo-app .card{min-width:0}
+  .portal-topbar{padding-top:max(10px,env(safe-area-inset-top))}
+  .mobile-tabbar{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  .drawer{width:min(100vw,440px);border-radius:20px 0 0 20px}
+  .bottom-sheet{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+  .table-wrap{width:100%}
+}
+@keyframes skoolio-mobile-enter{from{opacity:0;transform:translate3d(12px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+}
