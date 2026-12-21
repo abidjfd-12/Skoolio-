@@ -40,6 +40,8 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [x] Added server-derived platform-owner lookup and verified-email invitation acceptance; membership and role resolution remains based on authenticated Supabase identity and database records.
 - [x] Added real-mode school registration request UI using the existing server RPC; registration remains pending Super Admin approval.
 - [x] Added Playwright coverage for demo account routing, no-school registration and the real-mode Google-only login surface.
+- [x] Aligned browser E2E coverage with the exact eight-account chooser contract; role-only legacy smoke scenarios now use the supported School Owner account or remain covered by existing RBAC unit tests.
+- [x] Normalized the platform-owner demo email across fresh and previously seeded IndexedDB states (`abid.ali@skoolio.demo`) and asserted the exact eight displayed emails in Playwright.
 
 ### Left untouched
 - [x] Real school module portals and the real Platform Super Admin console: the current Supabase-mode app is an auth/status shell and does not yet contain real-mode portal screens. No demo portal or mock school records were substituted for production data.
@@ -48,5 +50,5 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [x] Existing demo business modules, visual design tokens and schema history were not removed or redesigned.
 
 ### Verification
-- [ ] Type-check, lint, unit tests, production build, Playwright and Supabase migration tests must pass on the Phase 1 branch before merge.
+- [ ] Type-check, lint, unit tests, production build, Playwright and Supabase migration tests must pass on the final Phase 1 branch commit before merge. Earlier runs exposed E2E fixtures expecting accounts intentionally absent from the eight-account chooser; the fixture alignment and seed-email consistency fixes above are awaiting final CI verification.
 - [ ] Google OAuth requires enabling Google in Supabase Authentication → Sign In / Providers, entering the Google OAuth Client ID and Client Secret, and adding the Supabase callback URL shown by the project to the Google OAuth client's Authorized redirect URIs. Add the deployed Pages origin and local development origin to Supabase Authentication → URL Configuration → Redirect URLs.
