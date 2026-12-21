@@ -264,6 +264,9 @@ test("Library remains restricted to the Librarian role, which is intentionally n
   await login(page, "School Owner");
   await expect(page.locator(".demo-nav").getByRole("button", { name: "Library", exact: true })).toHaveCount(0);
 });
+
+for (const viewport of viewports) {
+ for (const theme of themes) {
   test(`Prompt 4 Batch 1 Transport: ${viewport.name} / ${theme}`,async({page})=>{
    await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");
    if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
