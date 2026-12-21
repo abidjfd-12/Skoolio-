@@ -64,3 +64,20 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [ ] Copy the exact Supabase callback URL shown in that provider panel. In Google Cloud Console → APIs & Services → Credentials → the OAuth 2.0 Web Client, add that URL under Authorized redirect URIs.
 - [ ] In Supabase Dashboard → Authentication → URL Configuration, set Site URL to the deployed Cloudflare Pages origin and add the production Pages origin plus the local development origin (for example `http://localhost:5173`) to Redirect URLs.
 - [ ] For a real-mode build, set `VITE_DATA_MODE=supabase`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never expose a service-role key in browser build variables.
+
+
+## Phase 2 — Motion, responsiveness and accessibility polish (completed)
+
+### Checked and improved
+- [x] Added shared motion tokens and easing: 220ms desktop page entrance with a subtle 8px lift, 260ms mobile push, 120–180ms micro-interactions, 0.97 pressed scale, 40ms card staggering, 250ms theme cross-fade and reduced-motion overrides.
+- [x] Smoothed shared portal navigation, sidebar links, mobile tabs, buttons, cards, drawers, sheets and overlays using transform/opacity-focused motion; added safe-area handling and mobile overflow/scroll improvements.
+- [x] Added 800ms KPI value entrance, 700ms chart line/bar entrance, consistent focus-visible outlines, clearer invalid-field states and touch-friendly mobile navigation targets.
+- [x] Tightened empty-state layout, preserved existing skeleton sizing and made the shared motion rules apply across demo roles and portal shells without changing business workflows.
+- [x] Raised success-status text contrast on light surfaces to meet WCAG AA and stabilized accessibility scans so they run after page/theme entrance transitions finish.
+- [x] Kept the existing theme palette and portal layout; no new dependencies, pages, roles or modules were added.
+
+### Verification
+- [x] GitHub Actions run #624 on final Phase 2 code commit `4d31c7c37ea8ec5a2addc9cf75cfae3b6786b45d`: Type-check/lint/unit-test/build, Supabase migrations/pgTAP and Playwright QA all successful.
+- [x] Playwright: 130 passed, 1 intentionally skipped; no remaining flaky tests.
+- [x] Production and Supabase-mode builds, registration/approval smoke test, service-role bundle safety check and database permission tests passed.
+- [x] Phase 2 changes are pushed to `fix/stability-pass`; PR #11 remains the existing review path. Main branch was not changed.
