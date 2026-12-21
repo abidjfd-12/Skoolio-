@@ -88,3 +88,6 @@ button:disabled,[aria-busy=true]{cursor:wait}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;transition-delay:0ms!important}
 }
+
+/* Phase 2 · WCAG AA: deepen success text on light surfaces for reliable 4.5:1 contrast. */
+.status-present,.status-paid,.status-success{color:#155B52}
