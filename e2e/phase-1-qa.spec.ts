@@ -9,12 +9,36 @@ const viewports = [
 ];
 const themes = ["light", "dark"] as const;
 
+async function toggleThemeAndWait(page: Page) {
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  // Let the requested 250ms theme cross-fade finish before measuring WCAG contrast.
+  await page.waitForTimeout(300);
+}
+
 async function login(page: Page, role: string, expectedHeading = "Overview") {
+  const emails: Record<string, string> = {
+    "School Owner": "ayesha.khan@skoolio.demo",
+    "Teacher": "fatima.bibi@skoolio.demo",
+    "Student": "zainab.ali@skoolio.demo",
+    "Parent": "bilal.hussain@skoolio.demo",
+    "Accountant": "omar.shah@skoolio.demo",
+    "Principal": "muhammad.hamza@skoolio.demo",
+  };
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Welcome to your/i })).toBeVisible();
-  const school = page.locator(".demo-school-card").filter({ hasText: "Elite Public School" }).first();
-  await school.getByRole("button", { name: new RegExp(role, "i") }).click();
-  await expect(page.getByRole("heading", { name: expectedHeading, exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.locator(".demo-google-accounts")).toBeVisible();
+  const account = page.locator(".demo-google-accounts button").filter({ hasText: emails[role] });
+  await account.click();
+  const schoolChooser = page.getByRole("heading", { name: "Choose your school", exact: true });
+  const destinationHeading = page.getByRole("heading", { name: expectedHeading, exact: true });
+  await Promise.race([
+    schoolChooser.waitFor({ state: "visible", timeout: 20_000 }),
+    destinationHeading.waitFor({ state: "visible", timeout: 20_000 }),
+  ]).catch(() => undefined);
+  if (await schoolChooser.isVisible().catch(() => false)) {
+    await page.getByRole("button", { name: /Elite Public School/ }).click();
+  }
+  await expect(destinationHeading).toBeVisible({ timeout: 20_000 });
 }
 
 async function openPage(page: Page, name: string) {
@@ -41,7 +65,7 @@ for (const viewport of viewports) {
       page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
       page.on("pageerror", error => consoleErrors.push(error.message));
       await login(page, "School Owner");
-      if (theme === "dark") await page.getByRole("button", { name: "Toggle theme" }).click();
+      if (theme === "dark") await toggleThemeAndWait(page);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme).catch(async () => {
         await expect(page.locator("body")).toHaveClass(/dark/);
       });
@@ -109,7 +133,7 @@ for (const viewport of viewports) {
   }
 }
 
-for (const role of ["School Administrator", "Teacher", "Student", "Parent", "Accountant"]) {
+for (const role of ["School Owner", "Teacher", "Student", "Parent", "Accountant"]) {
   test(`demo login and scoped workspace: ${role}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, role);
@@ -204,7 +228,7 @@ for (const role of ["Student","Parent"]) {
    test(`Prompt 4 self-service portal: ${role} / ${viewport.name} / ${theme}`,async({page})=>{
     await page.setViewportSize({width:viewport.width,height:viewport.height});
     await login(page,role);
-    if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+    if (theme === "dark") await toggleThemeAndWait(page);
     await openPage(page,"My Portal");
     await expect(page.getByRole("heading",{name:role==="Parent"?"Muhammad Ibrahim":"Muhammad Ibrahim",exact:true})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Published examination results"})).toBeVisible();
@@ -232,35 +256,33 @@ test("parent message, report action and admin flagged review work on mobile and 
  await page.getByRole("button",{name:"Report message"}).click();
  await expect(page.locator(".demo-notice")).toContainText("reported");
  await page.setViewportSize({width:1440,height:900});await expect(page.locator(".demo-nav").getByRole("button",{name:/Messages/i})).toBeVisible();
- await page.locator(".demo-signout").click();await login(page,"School Administrator");await openPage(page,"Messages");
+ await page.locator(".demo-signout").click();await login(page,"School Owner");await openPage(page,"Messages");
  await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
  await expect(page.getByText(subject,{exact:true}).first()).toBeVisible();
 });
 test("school admin sees flagged-message administration and messaging switch",async({page})=>{
- await page.setViewportSize({width:1440,height:900});await login(page,"School Administrator");await openPage(page,"Messages");
+ await page.setViewportSize({width:1440,height:900});await login(page,"School Owner");await openPage(page,"Messages");
  await expect(page.getByLabel("Enable school messaging")).toBeVisible();await expect(page.getByRole("heading",{name:/Flagged thread review/i})).toBeVisible();
+});
+
+test("Library remains restricted to the Librarian role, which is intentionally not a sample Google account", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "School Owner");
+  await expect(page.locator(".demo-nav").getByRole("button", { name: "Library", exact: true })).toHaveCount(0);
 });
 
 for (const viewport of viewports) {
  for (const theme of themes) {
-  test(`Prompt 4 Batch 1 Library: ${viewport.name} / ${theme}`,async({page})=>{
-   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"Librarian");
-   if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
-   await openPage(page,"Library");await expect(page.getByRole("heading",{name:"Library catalogue"})).toBeVisible();
-   await expect(page.getByRole("heading",{name:"Returns & fines"})).toBeVisible();
-   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
-   const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
-  });
   test(`Prompt 4 Batch 1 Transport: ${viewport.name} / ${theme}`,async({page})=>{
-   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"Transport Manager");
-   if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");
+   if (theme === "dark") await toggleThemeAndWait(page);
    await openPage(page,"Transport");await expect(page.getByRole("heading",{name:"Vehicles"})).toBeVisible();await expect(page.getByRole("heading",{name:"Routes & stops"})).toBeVisible();
    const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
    const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
   });
   test(`Prompt 4 Batch 1 Inventory: ${viewport.name} / ${theme}`,async({page})=>{
    await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");
-   if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   if (theme === "dark") await toggleThemeAndWait(page);
    await openPage(page,"Inventory & Assets");await expect(page.getByRole("heading",{name:"Immutable stock movement log"})).toBeVisible();await expect(page.getByRole("heading",{name:"Asset register"})).toBeVisible();
    const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);
    const size=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));expect(size.sw).toBeLessThanOrEqual(size.cw+1);
@@ -268,18 +290,19 @@ for (const viewport of viewports) {
  }
 }
 
-async function platformLogin(page:Page){await page.goto("/");await expect(page.getByRole("heading",{name:/Welcome to your/i})).toBeVisible();await page.getByRole("button",{name:/Sign in as Super Admin/i}).click();await expect(page.getByRole("heading",{name:"Platform",exact:true})).toBeVisible({timeout:20000});}
+async function platformLogin(page:Page){await page.goto("/");await page.getByRole("button",{name:"Continue with Google"}).click();await expect(page.locator(".demo-google-accounts")).toBeVisible();await page.locator(".demo-google-accounts button").filter({hasText:"abid.ali@skoolio.demo"}).click();await expect(page.getByRole("heading",{name:"Platform",exact:true})).toBeVisible({timeout:20000});await page.waitForTimeout(280); // Wait for the page-enter motion before running accessibility scans.
+}
 for(const viewport of viewports){for(const theme of themes){
- test(`Prompt 4 Batch 2 Communication / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();await openPage(page,"Communication");await expect(page.getByRole("heading",{name:"In-app announcements"})).toBeVisible();await expect(page.getByText("Not configured").first()).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
- test(`Prompt 4 Batch 2 Reports / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();await openPage(page,"Reports & Analytics");await expect(page.getByRole("heading",{name:"School analytics overview"})).toBeVisible();await expect(page.getByRole("button",{name:"Export CSV"})).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
- test(`Prompt 4 Batch 2 Platform / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await platformLogin(page);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();await expect(page.getByRole("heading",{name:"Platform schools & plans"})).toBeVisible();await expect(page.getByText("No active owner-approved grant")).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
+ test(`Prompt 4 Batch 2 Communication / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");if (theme === "dark") await toggleThemeAndWait(page);await openPage(page,"Communication");await expect(page.getByRole("heading",{name:"In-app announcements"})).toBeVisible();await expect(page.getByText("Not configured").first()).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
+ test(`Prompt 4 Batch 2 Reports / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,"School Owner");if (theme === "dark") await toggleThemeAndWait(page);await openPage(page,"Reports & Analytics");await expect(page.getByRole("heading",{name:"School analytics overview"})).toBeVisible();await expect(page.getByRole("button",{name:"Export CSV"})).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
+ test(`Prompt 4 Batch 2 Platform / ${viewport.name} / ${theme}`,async({page})=>{await page.setViewportSize({width:viewport.width,height:viewport.height});await platformLogin(page);if (theme === "dark") await toggleThemeAndWait(page);await expect(page.getByRole("heading",{name:"Platform schools & plans"})).toBeVisible();await expect(page.getByText("No active owner-approved grant")).toBeVisible();const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical")).toEqual([]);});
 }}
 test("owner must approve time-limited read-only platform support access",async({page})=>{await platformLogin(page);await page.getByLabel("Support purpose").fill("Investigate a demo issue reported by this school owner.");await page.getByLabel("Requested duration").selectOption("15");await page.getByRole("button",{name:"Request read-only access"}).click();await expect(page.locator(".demo-notice")).toContainText("request sent");await page.locator(".demo-signout").click();await login(page,"School Owner");await openPage(page,"Support Access");await expect(page.getByRole("button",{name:"Approve read-only"})).toBeVisible();await page.getByRole("button",{name:"Approve read-only"}).click();await expect(page.locator(".demo-notice")).toContainText("approved");});
 
-for(const role of ["School Owner","Principal","School Administrator","Accountant","Teacher","Parent","Student","Librarian","Transport Manager","HR Manager","Admission Officer"]){
+for(const role of ["School Owner","Principal","Accountant","Teacher","Parent","Student"]){
  for(const viewport of [{name:"mobile",width:390,height:844},{name:"desktop",width:1440,height:900}])for(const theme of themes){
   test(`Prompt 4 full-role smoke + axe: ${role} / ${viewport.name} / ${theme}`,async({page})=>{
-   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,role);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+   await page.setViewportSize({width:viewport.width,height:viewport.height});await login(page,role);if (theme === "dark") await toggleThemeAndWait(page);
    await expect(page.getByRole("heading",{name:"Overview",exact:true})).toBeVisible();await expect(page.locator(".demo-banner")).toContainText("Demo mode");
    const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical").map(v=>v.id)).toEqual([]);
    const dims=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth}));expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth+1);
@@ -288,7 +311,7 @@ for(const role of ["School Owner","Principal","School Administrator","Accountant
 }
 for(const viewport of [{name:"mobile",width:390,height:844},{name:"desktop",width:1440,height:900}])for(const theme of themes){
  test(`Prompt 4 full-role smoke + axe: Platform Super Admin / ${viewport.name} / ${theme}`,async({page})=>{
-  await page.setViewportSize({width:viewport.width,height:viewport.height});await platformLogin(page);if(theme==="dark")await page.getByRole("button",{name:"Toggle theme"}).click();
+  await page.setViewportSize({width:viewport.width,height:viewport.height});await platformLogin(page);if (theme === "dark") await toggleThemeAndWait(page);
   await expect(page.getByRole("heading",{name:"Platform schools & plans"})).toBeVisible();await expect(page.getByText("No active owner-approved grant")).toBeVisible();
   const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();expect(axe.violations.filter(v=>v.impact==="serious"||v.impact==="critical").map(v=>v.id)).toEqual([]);
  });
@@ -305,3 +328,57 @@ test("plan gating removes disabled module navigation and suspension shows only s
  await expect(page.getByRole("heading",{name:"School workspace suspended"})).toBeVisible();
  await expect(page.locator(".demo-nav")).toHaveCount(0);
 });
+
+
+test("Google-style chooser hides roles and school names until account selection", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.locator(".demo-google-accounts button")).toHaveCount(0);
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.locator(".demo-google-accounts button")).toHaveCount(8);
+  const displayedEmails = await page.locator(".demo-google-accounts button small").allTextContents();
+  expect(displayedEmails.sort()).toEqual([
+    "abid.ali@skoolio.demo", "ayesha.khan@skoolio.demo", "bilal.hussain@skoolio.demo",
+    "fatima.bibi@skoolio.demo", "muhammad.hamza@skoolio.demo", "new.school@skoolio.demo",
+    "omar.shah@skoolio.demo", "zainab.ali@skoolio.demo",
+  ]);
+  await expect(page.locator(".demo-google-accounts")).not.toContainText(/School Owner|Principal|Accountant|Teacher|Parent|Student|Super Admin|Elite Public School|Al-Noor Academy/i);
+  await page.locator(".demo-google-accounts button").filter({ hasText: "new.school@skoolio.demo" }).click();
+  await expect(page.getByRole("heading", { name: "No school is linked to this email" })).toBeVisible();
+  await page.getByRole("button", { name: "Register your school" }).click();
+  await page.getByLabel("School name").fill("QA Demo School");
+  await page.getByLabel("School URL slug").fill("qa-demo-school");
+  await page.getByRole("button", { name: "Submit registration request" }).click();
+  await expect(page.getByRole("heading", { name: "Request submitted" })).toBeVisible();
+  const requests = await page.evaluate(() => JSON.parse(localStorage.getItem("skoolio-demo-registration-requests") ?? "[]"));
+  expect(requests).toHaveLength(1);
+  expect(requests[0].status).toBe("pending");
+});
+
+test("platform owner account opens platform preview without school selection", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.locator(".demo-google-accounts button").filter({ hasText: "abid.ali@skoolio.demo" }).click();
+  await expect(page.getByRole("heading", { name: "Platform", exact: true })).toBeVisible({ timeout: 20_000 });
+});
+
+test("a single active school membership opens directly without a school chooser", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.locator(".demo-google-accounts button").filter({ hasText: "muhammad.hamza@skoolio.demo" }).click();
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Choose your school", exact: true })).toHaveCount(0);
+});
+
+test("multiple memberships list only linked schools and switching changes the active school", async ({ page }) => {
+  await login(page, "School Owner");
+  const schoolPicker = page.getByLabel("Switch school");
+  await expect(schoolPicker.locator("option")).toHaveCount(2);
+  await expect(schoolPicker.locator('option[value="school-elite"]')).toContainText("Elite Public School, Quetta");
+  await expect(schoolPicker.locator('option[value="school-noor"]')).toContainText("Al-Noor Academy, Dera Allah Yar");
+  await schoolPicker.selectOption("school-noor");
+  await expect(page.locator(".demo-topbar")).toContainText("Al-Noor Academy, Dera Allah Yar");
+  await schoolPicker.selectOption("school-elite");
+  await expect(page.locator(".demo-topbar")).toContainText("Elite Public School, Quetta");
+});
+

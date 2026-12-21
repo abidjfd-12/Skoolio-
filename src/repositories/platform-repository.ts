@@ -30,6 +30,7 @@ export type RegisterSchoolInput = {
 export interface PlatformRepository {
   registerSchool(input: RegisterSchoolInput): Promise<string>;
   getMyMemberships(demoUserId?: string): Promise<SchoolMembership[]>;
+  isPlatformAdmin(): Promise<boolean>;
   getMySchoolStatus(schoolId: string, demoUserId?: string): Promise<SchoolStatus | null>;
   listPendingSchools(): Promise<PendingSchool[]>;
   approveSchool(schoolId: string): Promise<void>;
@@ -54,6 +55,7 @@ const demoRepository: PlatformRepository = {
       };
     }));
   },
+  async isPlatformAdmin() { return false; },
   async getMySchoolStatus(schoolId, demoUserId) {
     const memberships = await db.memberships.where("[schoolId+userId]").equals([schoolId, demoUserId ?? ""]).toArray();
     return memberships.some(membership => membership.status === "active") ? "active" : null;
@@ -76,6 +78,11 @@ const supabaseRepository: PlatformRepository = {
     const { data, error } = await getSupabaseClient().rpc("get_my_memberships");
     if (error) throw error;
     return data ?? [];
+  },
+  async isPlatformAdmin() {
+    const { data, error } = await getSupabaseClient().rpc("is_platform_admin");
+    if (error) throw error;
+    return data === true;
   },
   async getMySchoolStatus(schoolId) {
     const { data, error } = await getSupabaseClient().rpc("get_my_school_status", { p_school_id: schoolId });

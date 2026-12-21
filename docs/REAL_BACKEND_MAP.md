@@ -7,10 +7,10 @@ The platform-core schema, local Supabase Auth flow and school registration/appro
 ### Platform core
 - Tables: `profiles`, `schools`, `school_settings`, `branches`, `platform_admins`, `roles`, `permissions`, `role_permissions`, `memberships`, `invitations`, `support_access_grants`, and `audit_logs`.
 - RLS is enabled on every core table. Profiles have self-only policies. Tenant tables have no broad allow policies yet and remain deny-by-default until Phase 2 installs the live permission helpers and active-school policies.
-- RPCs: `register_school`, `list_pending_schools`, `approve_school`, `reject_school`, `get_my_school_status`, and `get_my_memberships`.
+- RPCs: `register_school`, `list_pending_schools`, `approve_school`, `reject_school`, `get_my_school_status`, `get_my_memberships`, and `is_platform_admin`.
 - Eleven school system roles are seeded from the demo permission source. Platform Super Admin is a separate `platform_admins` record, never a school role.
 - Permission catalog: 217 keys and 471 default role assignments. CI regenerates SQL from `src/shared/permissions.ts` and fails if committed generated SQL/migration drifts.
-- Auth shell: Login, Register School, Verify Email notice, Forgot Password, Reset Password, and pending/suspended/rejected status pages. Supabase session refresh and logout are wired. Local Auth mail is captured by Mailpit; production email is deferred to Prompt 9.
+- Auth shell: Google OAuth initiation, server-resolved platform-owner and school-membership routing, linked-school selection, school registration request, pending/suspended/rejected status and logout. Google OAuth provider credentials and redirect allowlists must be configured in the Supabase project before sign-in can complete.
 
 ## Data mode and repository boundary
 - `VITE_DATA_MODE=demo` is the default; demo mode continues to use the existing Dexie/IndexedDB engine.
@@ -30,5 +30,5 @@ The platform-core schema, local Supabase Auth flow and school registration/appro
 - Browser-supplied school IDs, user IDs and role IDs are not authorization proof. Registration derives the actor from `auth.uid()`; platform decisions check the separate `platform_admins` table.
 - Every core table has RLS enabled. No policy means no access. Tenant data stays inaccessible until Phase 2 adds the active-school gate and live permission policies.
 - The service-role key is never included in frontend environment variables or browser bundles. CI uses the local service-role key only in its test process and verifies the built bundle.
-- The support-grant table exists, but scoped support use, invitation flows, custom-role escalation protection and immutable audit enforcement are Phase 2 work.
+- Verified-email invitations are accepted by a database trigger only when a matching pending, unexpired invitation exists for an active school and active role. The trigger creates or activates the membership and records an audit event. Full invitation creation/management, custom-role escalation protection and immutable audit enforcement remain Phase 2 work.
 - No email provider, SMS, WhatsApp, payment gateway, calendar sync or other external integration is configured.

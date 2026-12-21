@@ -45,3 +45,20 @@ export async function markDemoNotificationRead(schoolId:string,id:string){const 
 export async function resetDemoWorkspace(){await seedDemoData(true);}
 
 export async function markDemoNotificationUnread(schoolId:string,id:string){const item=await db.notifications.get(id);if(!item||item.schoolId!==schoolId)throw new Error("Notification is not in the active school.");await db.notifications.update(id,{readAt:undefined,updatedAt:new Date().toISOString()});}
+
+export async function getDemoLoginAccounts() {
+  await seedDemoData();
+  const users = await db.users.toArray();
+  const ids = ["platform-super-admin", "demo-user-school_owner", "demo-user-principal", "demo-user-accountant", "demo-user-teacher", "demo-user-parent", "demo-user-student", "demo-user-no-school"];
+  return ids.map(id => users.find(user => user.id === id)).filter((user): user is NonNullable<typeof user> => !!user).map(({ id, name, email }) => ({ id, name, email }));
+}
+
+export async function getDemoMemberships(userId: string) {
+  await seedDemoData();
+  const rows = await db.memberships.where("userId").equals(userId).toArray();
+  return Promise.all(rows.filter(row => row.status === "active").map(async row => ({
+    schoolId: row.schoolId,
+    school: await db.schools.get(row.schoolId),
+    role: row.role,
+  })));
+}
