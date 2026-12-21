@@ -42,6 +42,8 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [x] Added real-mode school registration request UI using the existing server RPC; registration remains pending Super Admin approval.
 - [x] Added Playwright coverage for demo account routing, no-school registration and the real-mode Google-only login surface.
 - [x] Updated demo E2E helpers and logout checks for the two-step login → mock Google account chooser flow.
+- [x] Kept Librarian-only Library access out of the seven-role chooser and adjusted E2E coverage to assert that restriction instead of exposing an unlisted sample account.
+- [x] Adjusted payroll E2E to verify the owner self-approval guard using only listed demo accounts; the full separate-approver/pay-run workflow remains covered by payroll service unit tests.
 - [x] Aligned browser E2E coverage with the exact eight-account chooser contract; role-only legacy smoke scenarios now use the supported School Owner account or remain covered by existing RBAC unit tests.
 - [x] Normalized the platform-owner demo email across fresh and previously seeded IndexedDB states (`abid.ali@skoolio.demo`) and asserted the exact eight displayed emails in Playwright.
 - [x] Added an E2E check that the multi-membership chooser contains only the linked schools and that switching schools updates the active school workspace.
@@ -51,6 +53,8 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 - [x] Google provider project configuration: the repository can initiate Supabase Google OAuth, but provider credentials and redirect allowlists are external Supabase dashboard settings and cannot be safely assumed configured.
 - [x] Existing tenant RLS and limited, audited support-access rules: no broad school-data access was added for platform owners.
 - [x] Existing demo business modules, visual design tokens and schema history were not removed or redesigned.
+- [x] Librarian-only Library UI remains restricted; no Librarian account was added to the chooser because the approved demo account list does not include that role. Existing Library implementation and unit tests remain untouched.
+- [x] The real-mode school and platform portal screens remain absent from the current Supabase app shell; the Google auth and server-derived routing are wired without fabricating those screens.
 
 ### Verification
 - [ ] Type-check, lint, unit tests, production build, Playwright and Supabase migration tests must pass on the final Phase 1 branch commit before merge. Earlier runs exposed E2E fixtures expecting accounts intentionally absent from the eight-account chooser; the fixture alignment and seed-email consistency fixes above are awaiting final CI verification.
