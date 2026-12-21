@@ -34,12 +34,14 @@ Upload the verified `dist.zip` using Workers & Pages → Create → Pages → Up
 ### Fixed
 - [x] Created `pre-fix-backup` and `fix/stability-pass` from the original `main` HEAD before editing.
 - [x] Replaced the demo role/school login with a Google-style account chooser that displays only sample names and email addresses.
+- [x] Made the demo login entry screen show only Skoolio branding/tagline and one “Continue with Google” button; the mock Google account chooser appears only after that button is selected.
 - [x] Added demo account routing: platform owner opens the Platform preview; a single school membership opens directly; multiple memberships show only linked schools; an unlinked account can save a local pending registration request or ask its admin for an invite.
 - [x] Kept demo authentication and records local to IndexedDB/localStorage; no external Google request is made in demo mode.
 - [x] Replaced the real-mode email/password login with Supabase Google OAuth initiation.
 - [x] Added server-derived platform-owner lookup and verified-email invitation acceptance; membership and role resolution remains based on authenticated Supabase identity and database records.
 - [x] Added real-mode school registration request UI using the existing server RPC; registration remains pending Super Admin approval.
 - [x] Added Playwright coverage for demo account routing, no-school registration and the real-mode Google-only login surface.
+- [x] Updated demo E2E helpers and logout checks for the two-step login → mock Google account chooser flow.
 - [x] Aligned browser E2E coverage with the exact eight-account chooser contract; role-only legacy smoke scenarios now use the supported School Owner account or remain covered by existing RBAC unit tests.
 - [x] Normalized the platform-owner demo email across fresh and previously seeded IndexedDB states (`abid.ali@skoolio.demo`) and asserted the exact eight displayed emails in Playwright.
 - [x] Added an E2E check that the multi-membership chooser contains only the linked schools and that switching schools updates the active school workspace.
