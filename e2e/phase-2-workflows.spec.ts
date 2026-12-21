@@ -6,14 +6,10 @@ async function login(page: Page, schoolName: string, role: string) {
   const emails: Record<string, string> = {
     "School Owner": "ayesha.khan@skoolio.demo",
     "Principal": "muhammad.hamza@skoolio.demo",
-    "School Administrator": "sara.ahmed@skoolio.demo",
     "Accountant": "omar.shah@skoolio.demo",
     "Teacher": "fatima.bibi@skoolio.demo",
     "Parent": "bilal.hussain@skoolio.demo",
     "Student": "zainab.ali@skoolio.demo",
-    "Librarian": "usman.tariq@skoolio.demo",
-    "Transport Manager": "hira.malik@skoolio.demo",
-    "HR Manager": "danish.raza@skoolio.demo",
     "Receptionist": "maryam.noor@skoolio.demo",
   };
   await page.goto("/");
@@ -136,7 +132,7 @@ for (const school of schools) {
     page.setDefaultTimeout(10_000);
     await page.setViewportSize({ width: 390, height: 844 });
     const month = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit" }).format(new Date());
-    await login(page, school, "HR Manager");
+    await login(page, school, "School Owner");
     await openPage(page, "Payroll");
     await page.getByRole("tab", { name: "Payroll Runs" }).click();
     await page.getByLabel("Payroll month").fill(month);
