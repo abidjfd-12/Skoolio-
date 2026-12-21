@@ -328,6 +328,12 @@ test("Google-style chooser hides roles and school names until account selection"
   await page.goto("/");
   await expect(page.getByRole("button", { name: /Continue to school workspace|Opening/ })).toHaveCount(0);
   await expect(page.locator(".demo-google-accounts button")).toHaveCount(8);
+  const displayedEmails = await page.locator(".demo-google-accounts button small").allTextContents();
+  expect(displayedEmails.sort()).toEqual([
+    "abid.ali@skoolio.demo", "ayesha.khan@skoolio.demo", "bilal.hussain@skoolio.demo",
+    "fatima.bibi@skoolio.demo", "muhammad.hamza@skoolio.demo", "new.school@skoolio.demo",
+    "omar.shah@skoolio.demo", "zainab.ali@skoolio.demo",
+  ]);
   await expect(page.locator(".demo-google-accounts")).not.toContainText(/School Owner|Principal|Accountant|Teacher|Parent|Student|Super Admin|Elite Public School|Al-Noor Academy/i);
   await page.locator(".demo-google-accounts button").filter({ hasText: "new.school@skoolio.demo" }).click();
   await expect(page.getByRole("heading", { name: "No school is linked to this email" })).toBeVisible();
