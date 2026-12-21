@@ -13,6 +13,7 @@ async function login(page: Page, schoolName: string, role: string) {
     "Receptionist": "maryam.noor@skoolio.demo",
   };
   await page.goto("/");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(page.locator(".demo-google-accounts")).toBeVisible();
   await page.locator(".demo-google-accounts button").filter({ hasText: emails[role] }).click();
   const schoolChooser = page.getByRole("heading", { name: "Choose your school", exact: true });
@@ -71,7 +72,7 @@ async function createCollectedPayment(page: Page) {
 
 async function logout(page: Page) {
   await page.locator(".demo-signout").click();
-  await expect(page.locator(".demo-google-accounts")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 }
 
 for (const school of schools) {
